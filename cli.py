@@ -158,7 +158,7 @@ def cmd_parse(args):
 
 
 def cmd_export(args):
-    """Export diagram to PNG, SVG, or PDF."""
+    """Export the diagram to PNG, SVG, or PDF, in MERISE, crow's foot or UML notation."""
     # QGraphicsScene requires QApplication (not QGuiApplication)
     from PySide6.QtWidgets import QApplication
 
@@ -174,7 +174,7 @@ def cmd_export(args):
         print("Error: export requires -o / --output", file=sys.stderr)
         sys.exit(2)
 
-    renderer = HeadlessRenderer(project)
+    renderer = HeadlessRenderer(project, notation=args.notation)
     fmt = args.format.lower()
 
     if fmt == "png":
@@ -230,6 +230,9 @@ def main():
     export_parser.add_argument("-o", "--output", required=True, help="Output file path")
     export_parser.add_argument("--scale", type=float, default=2.0,
                                help="Scale factor for PNG export (default: 2.0)")
+    export_parser.add_argument("--notation", choices=["merise", "crow", "uml"], default="merise",
+                               help="Diagram notation: merise (the MCD), crow (crow's foot) "
+                                    "or uml (UML class diagram); default: merise")
 
     args = parser.parse_args()
 

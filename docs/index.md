@@ -37,6 +37,13 @@ All packages include both the GUI application (`merisio`) and the CLI tool (`mer
 - Export diagrams to SVG, PNG, or PDF
 - `--help` and `--version` flags
 
+### Crow's Foot and UML Views
+- Two read-only tabs draw the MCD in crow's foot notation and as a UML class diagram, redrawn from the model on the MCD's layout
+- Each binary association's cardinalities move to the far end of the line, where these notations write them, with the same meaning
+- Crow's foot turns an association with attributes, or with three or more entities, into an associative entity
+- UML gives an association with attributes an association class, and draws one of three or more entities with a diamond whose multiplicities state only what the MERISE cardinalities imply
+- Both views export to SVG, PNG or PDF, from their tab or with `merisio-cli export --notation crow|uml`
+
 ### Editing Relation Links (v1.6.0)
 - **Draggable waypoints** — select a link to reveal handles; drag bend points to reshape, drag a segment midpoint to insert a new bend
 - **Magnetic snap** during drag (20 scene units), with orthogonal segment-axis-lock when the segment is clearly horizontal or vertical
@@ -54,7 +61,7 @@ All packages include both the GUI application (`merisio`) and the CLI tool (`mer
 - Validate MCD models in CI pipelines
 - Generate PostgreSQL DDL to stdout or file
 - Inspect MLD tables and columns
-- Export diagrams headlessly (PNG, SVG, PDF)
+- Export diagrams headlessly (PNG, SVG, PDF), in MERISE, crow's foot or UML notation
 - Full `--help` and `--version` support
 
 ### Data Dictionary
@@ -132,7 +139,7 @@ merisio-cli <file.merisio> <command> [options]
 | `validate` | Validate the MCD model (exit code 1 on errors) |
 | `sql` | Generate PostgreSQL DDL |
 | `mld` | Show the logical data model |
-| `export` | Export diagram to PNG, SVG, or PDF |
+| `export` | Export diagram to PNG, SVG, or PDF, in MERISE, crow's foot or UML notation |
 
 ### Examples
 
@@ -155,6 +162,10 @@ merisio-cli project.merisio export --format png -o diagram.png
 merisio-cli project.merisio export --format svg -o diagram.svg
 merisio-cli project.merisio export --format pdf -o diagram.pdf
 merisio-cli project.merisio export --format png -o diagram.png --scale 3.0
+
+# Export the crow's foot or UML view
+merisio-cli project.merisio export --notation crow --format svg -o crows-foot.svg
+merisio-cli project.merisio export --notation uml --format png -o uml.png
 ```
 
 ---
@@ -173,6 +184,8 @@ merisio-cli project.merisio export --format png -o diagram.png --scale 3.0
 | Ctrl+J | Toggle Output Panel |
 | Ctrl+1 | MCD Tab |
 | Ctrl+2 | MLD Tab |
+| Ctrl+3 | Crow's Foot Tab |
+| Ctrl+4 | UML Tab |
 | F5 | Validate Model |
 | Delete | Delete Selected |
 | Ctrl+Scroll | Zoom In/Out |

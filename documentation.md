@@ -118,7 +118,10 @@ cd Merisio-linux-x64
    - Switch to the MLD tab (Ctrl+2) to see the auto-generated logical data model
    - Double-click column names to rename them
 
-6. **Validate and Generate SQL**
+6. **View the Model in Crow's Foot or UML**
+   - Switch to the Crow's Foot tab (Ctrl+3) or the UML tab (Ctrl+4) to see the same model in those notations
+
+7. **Validate and Generate SQL**
    - Press F5 or use Model > Validate to check the model
    - Check the SQL Preview tab in the bottom output panel, or use Model > Generate SQL
 
@@ -216,6 +219,26 @@ The editor maintains an undo history of up to 100 recent changes. Every modifica
 - Editable column names: double-click or right-click to rename
 - Custom names saved in project and used in SQL generation
 
+### Crow's Foot and UML Views
+
+The **Crow's Foot** (Ctrl+3) and **UML** (Ctrl+4) tabs draw the MCD in two other notations, for readers who know those better. They are read-only: each is redrawn from the model when its tab is shown and whenever the model changes, and keeps the positions of the MCD. The model is edited in the MCD tab or the sidebar. Show Attributes and the diagram colours apply to these views as well.
+
+MERISE writes a cardinality next to the entity it describes, whereas crow's foot and UML write it at the far end of the relationship. A binary association therefore appears with its two cardinalities swapped, and their meaning unchanged: Customer (1,N) — places — Order (1,1) reads in UML as Customer `1` — `1..*` Order, since an order has exactly one customer and a customer places one or more orders.
+
+| MCD | Crow's foot | UML |
+|-----|-------------|-----|
+| Entity | Entity, with its identifiers marked `PK` | Class, with its identifiers marked `{id}` |
+| Binary association without attributes | Relationship line | Association |
+| Binary association with attributes | Associative entity | Association with an association class |
+| Association of three or more entities | Associative entity | Association drawn with a diamond |
+| Cardinality (0,1), (1,1), (0,N), (1,N) | Zero or one, exactly one, zero or more, one or more | `0..1`, `1`, `0..*`, `1..*` |
+
+An associative entity is joined to each participant by a line that reads "exactly one" at the participant and carries the participant's MERISE cardinality at the associative entity.
+
+On a UML diamond, the multiplicity at one end counts the objects at that end for each combination of objects at the other ends, which MERISE cardinalities do not state. Merisio shows only what they imply: `0..1` at an end when another end has a maximum of 1, since a combination that includes that partner can occur only once, and `0..*` otherwise. The lower bound is always 0, which the UML specification notes is typical for the ends of an n-ary association.
+
+Each view is exported from its tab with File > Export Diagram, or from the command line with `merisio-cli export --notation crow` or `--notation uml`.
+
 ### SQL Generation
 
 Generates PostgreSQL DDL with:
@@ -227,7 +250,7 @@ Generates PostgreSQL DDL with:
 
 ### Diagram Export
 
-Export diagrams via File > Export Diagram:
+Export diagrams via File > Export Diagram. The diagram of the current tab is exported: the MCD from the MCD and MLD tabs, and the crow's foot or UML view from its own tab.
 - **SVG** - Scalable vector graphics
 - **PNG** - Raster images (configurable scale factor)
 - **PDF** - Print-ready documents
@@ -255,6 +278,8 @@ The interface uses a MySQL Workbench-inspired layout with three main areas:
 - **Central Area** — tabbed workspace:
   - **MCD** (Ctrl+1) — visual diagram canvas
   - **MLD** (Ctrl+2) — logical data model tree view
+  - **Crow's Foot** (Ctrl+3) — the MCD in crow's foot notation, read-only
+  - **UML** (Ctrl+4) — the MCD as a UML class diagram, read-only
 
 - **Bottom Output Panel** (toggle with Ctrl+J) — tabbed panel:
   - **Dictionary** — attribute overview; highlights selected entity's attributes in blue
@@ -291,8 +316,10 @@ When launched without arguments, the graphical editor opens.
 | F5 | Validate model |
 | Ctrl+1 | Switch to MCD tab |
 | Ctrl+2 | Switch to MLD tab |
+| Ctrl+3 | Switch to Crow's Foot tab |
+| Ctrl+4 | Switch to UML tab |
 | Delete | Delete selected items |
-| Ctrl+Scroll | Zoom in/out (MCD canvas) |
+| Ctrl+Scroll | Zoom in/out (MCD, crow's foot and UML diagrams) |
 | Ctrl++ | Zoom in |
 | Ctrl+- | Zoom out |
 | Ctrl+0 | Fit to view |
@@ -360,7 +387,7 @@ merisio-cli --version    # Print version and exit
 | `validate` | Validate the MCD model (exit code 1 on errors) |
 | `sql` | Generate PostgreSQL DDL |
 | `mld` | Show the logical data model (MLD tables) |
-| `export` | Export diagram to PNG, SVG, or PDF |
+| `export` | Export diagram to PNG, SVG, or PDF, in MERISE, crow's foot or UML notation |
 
 ### Command Details
 
@@ -405,12 +432,15 @@ merisio-cli project.merisio export --format png -o diagram.png
 merisio-cli project.merisio export --format svg -o diagram.svg
 merisio-cli project.merisio export --format pdf -o diagram.pdf
 merisio-cli project.merisio export --format png -o diagram.png --scale 3.0
+merisio-cli project.merisio export --notation crow --format svg -o crows-foot.svg
+merisio-cli project.merisio export --notation uml --format pdf -o uml.pdf
 ```
 
 **Options:**
 - `--format FORMAT` - Export format: `png`, `svg`, or `pdf` (required)
 - `-o, --output PATH` - Output file path (required)
 - `--scale FACTOR` - Scale factor for PNG export (default: 2.0)
+- `--notation NOTATION` - Diagram notation: `merise` (the MCD, the default), `crow` (crow's foot) or `uml` (UML class diagram)
 
 ### Exit Codes
 
@@ -556,6 +586,8 @@ Merisio/
 │   │   ├── mcd_canvas.py        # Graphics view
 │   │   ├── mcd_items.py         # Graphics items
 │   │   ├── mld_view.py          # MLD tree view
+│   │   ├── notation_scene.py    # Crow's foot and UML drawing
+│   │   ├── notation_view.py     # Crow's Foot and UML tabs
 │   │   ├── sql_view.py          # SQL display
 │   │   ├── output_panel.py      # Bottom output panel (Dictionary, Validation, SQL Preview)
 │   │   ├── sidebar/             # Left sidebar
@@ -566,9 +598,11 @@ Merisio/
 │   ├── controllers/        # Business logic
 │   │   ├── mcd_controller.py    # Validation and statistics
 │   │   ├── mld_transformer.py   # MCD to MLD transformation
+│   │   ├── notation_mapper.py   # MCD to crow's foot and UML mapping
 │   │   └── sql_generator.py     # DDL generation
 │   ├── export/             # Headless rendering
-│   │   └── renderer.py     # Offscreen diagram export
+│   │   ├── renderer.py     # Offscreen diagram export
+│   │   └── scene_export.py # PNG, SVG and PDF writers
 │   └── utils/              # Utilities
 │       ├── constants.py    # App constants and version
 │       ├── file_io.py      # JSON serialisation
@@ -599,6 +633,8 @@ Merisio/
 | `MCDController` | Validation and statistics |
 | `MLDTransformer` | MCD to MLD transformation |
 | `SQLGenerator` | Transforms MLD to PostgreSQL DDL |
+| `NotationMapper` | Maps the MCD onto crow's foot and UML notation |
+| `NotationView` | Read-only crow's foot or UML tab |
 | `HeadlessRenderer` | Offscreen diagram export (used by CLI) |
 
 ---

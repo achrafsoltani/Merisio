@@ -1,18 +1,24 @@
 from PySide6.QtWidgets import QGraphicsScene
-from PySide6.QtCore import QRectF, QMarginsF
-from PySide6.QtGui import QPainter, QImage, QColor, QPageSize
-from PySide6.QtCore import QSizeF
-from PySide6.QtSvg import QSvgGenerator
 
+from ..controllers.notation_mapper import MERISE, NOTATION_TITLES, NOTATIONS
 from ..models.project import Project
 from ..views.mcd_items import EntityItem, AssociationItem, LinkItem
+from ..views.notation_scene import build_notation_scene
+from .scene_export import export_scene_pdf, export_scene_png, export_scene_svg
 
 
 class HeadlessRenderer:
-    """Renders a Merisio project diagram to PNG, SVG, or PDF without a display."""
+    """Renders a Merisio project diagram to PNG, SVG, or PDF without a display.
 
-    def __init__(self, project: Project):
+    `notation` is "merise" (the MCD, as drawn in the editor), "crow" (crow's foot)
+    or "uml" (UML class diagram).
+    """
+
+    def __init__(self, project: Project, notation: str = MERISE):
+        if notation not in NOTATIONS:
+            raise ValueError(f"unknown notation: {notation!r} (expected one of {', '.join(NOTATIONS)})")
         self._project = project
+        self._notation = notation
         self._apply_colors()
 
     def _apply_colors(self):
@@ -26,6 +32,9 @@ class HeadlessRenderer:
 
     def _build_scene(self) -> QGraphicsScene:
         """Build a QGraphicsScene populated with all project items."""
+        if self._notation != MERISE:
+            return build_notation_scene(self._project, self._notation)
+
         scene = QGraphicsScene()
 
         entity_items = {}
@@ -50,89 +59,29 @@ class HeadlessRenderer:
 
         return scene
 
+    def _title(self) -> str:
+        return f"Merisio {NOTATION_TITLES[self._notation]}"
+
     def export_png(self, file_path: str, scale: float = 2.0) -> bool:
         """Export the diagram to PNG."""
         try:
             scene = self._build_scene()
-            items_rect = scene.itemsBoundingRect()
-            if items_rect.isEmpty():
-                return False
-
-            margin = 20
-            items_rect.adjust(-margin, -margin, margin, margin)
-
-            width = int(items_rect.width() * scale)
-            height = int(items_rect.height() * scale)
-            image = QImage(width, height, QImage.Format_ARGB32)
-            image.fill(QColor(255, 255, 255))
-
-            painter = QPainter()
-            painter.begin(image)
-            painter.setRenderHint(QPainter.Antialiasing)
-            painter.setRenderHint(QPainter.SmoothPixmapTransform)
-            scene.render(painter, QRectF(0, 0, width, height), items_rect)
-            painter.end()
-
-            return image.save(file_path, "PNG")
         except Exception:
             return False
+        return export_scene_png(scene, file_path, scale)
 
     def export_svg(self, file_path: str) -> bool:
         """Export the diagram to SVG."""
         try:
             scene = self._build_scene()
-            items_rect = scene.itemsBoundingRect()
-            if items_rect.isEmpty():
-                return False
-
-            margin = 20
-            items_rect.adjust(-margin, -margin, margin, margin)
-
-            generator = QSvgGenerator()
-            generator.setFileName(file_path)
-            generator.setSize(items_rect.size().toSize())
-            generator.setViewBox(QRectF(0, 0, items_rect.width(), items_rect.height()))
-            generator.setTitle("Merisio MCD Diagram")
-
-            painter = QPainter()
-            painter.begin(generator)
-            painter.setRenderHint(QPainter.Antialiasing)
-            scene.render(painter, QRectF(0, 0, items_rect.width(), items_rect.height()), items_rect)
-            painter.end()
-            return True
         except Exception:
             return False
+        return export_scene_svg(scene, file_path, self._title())
 
     def export_pdf(self, file_path: str) -> bool:
         """Export the diagram to PDF."""
         try:
-            from PySide6.QtGui import QPdfWriter
-
             scene = self._build_scene()
-            items_rect = scene.itemsBoundingRect()
-            if items_rect.isEmpty():
-                return False
-
-            margin = 20
-            items_rect.adjust(-margin, -margin, margin, margin)
-
-            writer = QPdfWriter(file_path)
-            writer.setTitle("Merisio MCD Diagram")
-            writer.setCreator("Merisio")
-
-            page_size = QPageSize(QSizeF(items_rect.width(), items_rect.height()), QPageSize.Point)
-            writer.setPageSize(page_size)
-            writer.setPageMargins(QMarginsF(0, 0, 0, 0))
-
-            painter = QPainter()
-            painter.begin(writer)
-            painter.setRenderHint(QPainter.Antialiasing)
-
-            pdf_scale = min(writer.width() / items_rect.width(), writer.height() / items_rect.height())
-            painter.scale(pdf_scale, pdf_scale)
-
-            scene.render(painter, QRectF(0, 0, items_rect.width(), items_rect.height()), items_rect)
-            painter.end()
-            return True
         except Exception:
             return False
+        return export_scene_pdf(scene, file_path, self._title())

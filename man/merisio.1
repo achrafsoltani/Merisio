@@ -51,8 +51,19 @@ Column names can be renamed by right-clicking or double-clicking.
 .B SQL Generation
 PostgreSQL CREATE TABLE statements derived from the MLD.
 .TP
+.B Crow's Foot and UML Views
+Read-only tabs that draw the MCD in crow's foot notation and as a UML
+class diagram, redrawn from the model on the MCD's layout. Each binary
+association's cardinalities move to the far end of the line, where these
+notations write them. Crow's foot turns an association with attributes, or
+with three or more entities, into an associative entity; UML gives an
+association with attributes an association class and draws one of three or
+more entities with a diamond.
+.TP
 .B Diagram Export
 Export diagrams to SVG, PNG, or PDF formats via File > Export Diagram.
+The diagram of the current tab is exported: the MCD, or its crow's foot or
+UML view.
 .TP
 .B Diagram Colours
 Customisable colours for entities, associations, and links via
@@ -78,6 +89,8 @@ Ctrl+B	Toggle Sidebar
 Ctrl+J	Toggle Output Panel
 Ctrl+1	MCD Tab
 Ctrl+2	MLD Tab
+Ctrl+3	Crow's Foot Tab
+Ctrl+4	UML Tab
 F5	Validate Model
 Delete	Delete Selected
 Ctrl+Scroll	Zoom In/Out

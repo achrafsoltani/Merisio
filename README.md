@@ -33,12 +33,16 @@ A modern MERISE database modeling tool built with Python and PySide6.
   - Dictionary: attribute overview with selection highlighting
   - Validation: model validation results (F5 to validate)
   - SQL Preview: auto-generated PostgreSQL DDL
-- **Export** - Export diagrams to SVG, PNG, or PDF formats
+- **Crow's Foot and UML Views** - Two read-only tabs that draw the MCD in crow's foot notation and as a UML class diagram, redrawn from the model on the MCD's layout
+  - Each binary association's cardinalities move to the far end of the line, where these notations write them, with the same meaning
+  - Crow's foot: an association with attributes, or with three or more entities, becomes an associative entity
+  - UML: an association with attributes gets an association class; one of three or more entities is drawn with a diamond, whose multiplicities state only what the MERISE cardinalities imply
+- **Export** - Export diagrams to SVG, PNG, or PDF formats, from the MCD, Crow's Foot or UML tab
 - **CLI Tool** (`merisio-cli`) - Command-line interface for batch processing
   - Validate MCD models
   - Generate PostgreSQL DDL
   - Inspect MLD tables
-  - Export diagrams (PNG, SVG, PDF) headlessly
+  - Export diagrams (PNG, SVG, PDF) headlessly, in MERISE, crow's foot or UML notation
 - **MLD View** - Logical Data Model with table/column tree view
   - Editable column names (right-click or double-click to rename)
   - Custom names saved in project and used in SQL generation
@@ -182,9 +186,10 @@ merisio-cli --version   # Print CLI version and exit
 3. **Link Them** - Connect entities to associations with cardinalities
 4. **Use the Sidebar** - Browse entities/associations in the project tree, inspect and edit properties in the properties panel
 5. **View MLD** - Switch to MLD tab to see the logical model (double-click columns to rename)
-6. **Validate** - Model > Validate (F5) or check the Validation tab in the output panel
-7. **Generate SQL** - Switch to SQL tab or check the SQL Preview tab in the output panel
-8. **Save Project** - File > Save to save your work
+6. **View in Crow's Foot or UML** - Switch to the Crow's Foot or UML tab to see the same model in those notations
+7. **Validate** - Model > Validate (F5) or check the Validation tab in the output panel
+8. **Generate SQL** - Switch to SQL tab or check the SQL Preview tab in the output panel
+9. **Save Project** - File > Save to save your work
 
 ### CLI Usage
 
@@ -200,7 +205,7 @@ merisio-cli <file.merisio> <command> [options]
 | `validate` | Validate the MCD model (exit code 1 on errors) |
 | `sql` | Generate PostgreSQL DDL |
 | `mld` | Show the logical data model (MLD tables) |
-| `export` | Export diagram to PNG, SVG, or PDF |
+| `export` | Export diagram to PNG, SVG, or PDF, in MERISE, crow's foot or UML notation |
 
 **Examples:**
 
@@ -223,6 +228,10 @@ merisio-cli project.merisio export --format png -o diagram.png
 merisio-cli project.merisio export --format svg -o diagram.svg
 merisio-cli project.merisio export --format pdf -o diagram.pdf
 merisio-cli project.merisio export --format png -o diagram.png --scale 3.0
+
+# Export the crow's foot or UML view
+merisio-cli project.merisio export --notation crow --format svg -o crows-foot.svg
+merisio-cli project.merisio export --notation uml --format png -o uml.png
 ```
 
 ### Keyboard Shortcuts
@@ -237,6 +246,8 @@ merisio-cli project.merisio export --format png -o diagram.png --scale 3.0
 | F5 | Validate Model |
 | Ctrl+1 | MCD Tab |
 | Ctrl+2 | MLD Tab |
+| Ctrl+3 | Crow's Foot Tab |
+| Ctrl+4 | UML Tab |
 | Delete | Delete Selected |
 | Ctrl+Scroll | Zoom In/Out |
 | Ctrl++ | Zoom In |

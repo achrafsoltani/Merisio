@@ -103,7 +103,7 @@ process exits with code 1 without writing an output file.
 .BR \-o ", " \-\-output " " \fIpath\fP
 Output .merisio file path. Defaults to the input filename with a .merisio extension.
 .SS export
-Export diagram to PNG, SVG, or PDF.
+Export diagram to PNG, SVG, or PDF, in MERISE, crow's foot or UML notation.
 .PP
 .RS
 .B merisio-cli
@@ -115,6 +115,8 @@ Export diagram to PNG, SVG, or PDF.
 .IR output
 .RB [ \-\-scale
 .IR factor ]
+.RB [ \-\-notation
+.IR notation ]
 .RE
 .TP
 .BR \-\-format " " \fIfmt\fP
@@ -126,6 +128,11 @@ Output file path (required).
 .TP
 .BR \-\-scale " " \fIfactor\fP
 Scale factor for PNG export. Default is 2.0. Ignored for SVG and PDF.
+.TP
+.BR \-\-notation " " \fInotation\fP
+Diagram notation. Must be one of:
+.BR merise " (the MCD, the default), " crow " (crow's foot) or " uml
+(UML class diagram).
 .SH EXIT STATUS
 .TP
 .B 0
@@ -183,6 +190,12 @@ Export a PDF:
 .PP
 .RS
 .B merisio-cli project.merisio export --format pdf -o diagram.pdf
+.RE
+.PP
+Export the crow's foot view as an SVG:
+.PP
+.RS
+.B merisio-cli project.merisio export --notation crow --format svg -o crows-foot.svg
 .RE
 .PP
 Parse an MSD file to .merisio:

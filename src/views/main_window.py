@@ -15,8 +15,10 @@ from ..utils.constants import (
 from ..utils.file_io import FileIO, ProjectLoadError
 from ..controllers.mcd_controller import MCDController
 from ..controllers.project_history import ProjectHistory
+from ..controllers.notation_mapper import CROWS_FOOT, UML
 from .mcd_canvas import MCDCanvas
 from .mld_view import MLDView
+from .notation_view import NotationView
 from .output_panel import OutputPanel
 from .sidebar.project_tree import ProjectTree
 from .sidebar.properties_panel import PropertiesPanel
@@ -25,6 +27,9 @@ from .sidebar.minimap import Minimap
 
 class MainWindow(QMainWindow):
     """Main application window — MySQL Workbench-inspired layout."""
+
+    # Central tabs, in order
+    MCD_TAB, MLD_TAB, CROW_TAB, UML_TAB = range(4)
 
     def __init__(self):
         super().__init__()
@@ -133,6 +138,12 @@ class MainWindow(QMainWindow):
         self._mld_view = MLDView(self._project)
         self._tabs.addTab(self._mld_view, "MLD")
 
+        # Crow's foot and UML tabs: read-only views of the MCD, redrawn when shown
+        self._crow_view = NotationView(self._project, CROWS_FOOT)
+        self._tabs.addTab(self._notation_tab(self._crow_view, "crow's foot notation"), "Crow's Foot")
+        self._uml_view = NotationView(self._project, UML)
+        self._tabs.addTab(self._notation_tab(self._uml_view, "UML class-diagram notation"), "UML")
+
         self._content_splitter.addWidget(self._tabs)
 
         # Bottom output panel
@@ -209,6 +220,21 @@ class MainWindow(QMainWindow):
         """)
         self._zoom_fit_btn.clicked.connect(self._on_zoom_fit)
         self._status_bar.addPermanentWidget(self._zoom_fit_btn)
+
+    @staticmethod
+    def _notation_tab(view: NotationView, notation_name: str) -> QWidget:
+        """A notation view under a one-line note saying where the model is edited."""
+        widget = QWidget()
+        layout = QVBoxLayout(widget)
+        layout.setContentsMargins(8, 8, 8, 8)
+        layout.setSpacing(8)
+        hint = QLabel(f"The MCD drawn in {notation_name}, read-only. "
+                      "Edit the model in the MCD Diagram tab or the sidebar.")
+        hint.setWordWrap(True)
+        hint.setStyleSheet("color: gray; padding: 5px;")  # as the Dictionary tab's note
+        layout.addWidget(hint)
+        layout.addWidget(view)
+        return widget
 
     def _setup_menus(self):
         """Set up menu bar."""
@@ -304,6 +330,16 @@ class MainWindow(QMainWindow):
         mld_action.setShortcut("Ctrl+2")
         mld_action.triggered.connect(lambda: self._tabs.setCurrentIndex(1))
         view_menu.addAction(mld_action)
+
+        crow_action = QAction("&Crow's Foot", self)
+        crow_action.setShortcut("Ctrl+3")
+        crow_action.triggered.connect(lambda: self._tabs.setCurrentIndex(self.CROW_TAB))
+        view_menu.addAction(crow_action)
+
+        uml_action = QAction("&UML", self)
+        uml_action.setShortcut("Ctrl+4")
+        uml_action.triggered.connect(lambda: self._tabs.setCurrentIndex(self.UML_TAB))
+        view_menu.addAction(uml_action)
 
         view_menu.addSeparator()
 
@@ -420,7 +456,11 @@ class MainWindow(QMainWindow):
         """Connect signals between components."""
         # Canvas signals
         self._mcd_canvas.modified.connect(self._on_modified)
-        self._mcd_canvas.zoom_changed.connect(self._on_zoom_changed)
+        self._mcd_canvas.zoom_changed.connect(
+            lambda percentage: self._on_view_zoom_changed(self._mcd_canvas, percentage))
+        for view in (self._crow_view, self._uml_view):
+            view.zoom_changed.connect(
+                lambda percentage, view=view: self._on_view_zoom_changed(view, percentage))
         self._mcd_canvas.selection_changed.connect(self._on_canvas_selection_changed)
         self._mld_view.mld_modified.connect(self._on_modified)
         self._tabs.currentChanged.connect(self._on_tab_changed)
@@ -539,6 +579,7 @@ class MainWindow(QMainWindow):
         self._output_panel.refresh_dictionary()
         self._project_tree.refresh()
         self._minimap.refresh()
+        self._refresh_notation_view()
         if not self._restoring_snapshot:
             self._project_history.push(self._project)
             self._update_undo_redo_actions()
@@ -575,8 +616,27 @@ class MainWindow(QMainWindow):
         self._redo_action.setEnabled(self._project_history.can_redo())
 
     def _on_tab_changed(self, index: int):
-        if index == 1:  # MLD tab
+        if index == self.MLD_TAB:
             self._mld_view.generate_mld()
+        self._refresh_notation_view()
+        self._sync_zoom_controls()
+
+    def _current_notation_view(self):
+        """The crow's foot or UML view if its tab is showing, else None."""
+        return {self.CROW_TAB: self._crow_view,
+                self.UML_TAB: self._uml_view}.get(self._tabs.currentIndex())
+
+    def _refresh_notation_view(self):
+        """Redraw the crow's foot or UML view if it is showing; hidden ones are
+        redrawn when their tab is opened."""
+        view = self._current_notation_view()
+        if view is not None:
+            view.refresh()
+
+    def _diagram_view(self):
+        """The diagram that zoom and export act on: the crow's foot or UML view when
+        its tab is showing, otherwise the MCD canvas."""
+        return self._current_notation_view() or self._mcd_canvas
 
     def _set_project(self, project: Project):
         """Update all views with a new project."""
@@ -585,6 +645,10 @@ class MainWindow(QMainWindow):
         self._mcd_canvas.set_project(project)
         self._mcd_canvas.apply_colors(project.colors)
         self._mld_view.set_project(project)
+        # An undo or redo keeps the crow's foot and UML views where they were.
+        self._crow_view.set_project(project, keep_position=self._restoring_snapshot)
+        self._uml_view.set_project(project, keep_position=self._restoring_snapshot)
+        self._refresh_notation_view()
         self._project_tree.set_project(project)
         self._properties_panel.set_project(project)
         self._minimap.refresh()
@@ -701,7 +765,7 @@ class MainWindow(QMainWindow):
         if file_path:
             if not file_path.endswith(".svg"):
                 file_path += ".svg"
-            if self._mcd_canvas.export_to_svg(file_path):
+            if self._diagram_view().export_to_svg(file_path):
                 self._update_status(f"Exported: {file_path}")
             else:
                 QMessageBox.critical(self, "Error", "Failed to export as SVG.")
@@ -711,7 +775,7 @@ class MainWindow(QMainWindow):
         if file_path:
             if not file_path.endswith(".png"):
                 file_path += ".png"
-            if self._mcd_canvas.export_to_png(file_path):
+            if self._diagram_view().export_to_png(file_path):
                 self._update_status(f"Exported: {file_path}")
             else:
                 QMessageBox.critical(self, "Error", "Failed to export as PNG.")
@@ -721,7 +785,7 @@ class MainWindow(QMainWindow):
         if file_path:
             if not file_path.endswith(".pdf"):
                 file_path += ".pdf"
-            if self._mcd_canvas.export_to_pdf(file_path):
+            if self._diagram_view().export_to_pdf(file_path):
                 self._update_status(f"Exported: {file_path}")
             else:
                 QMessageBox.critical(self, "Error", "Failed to export as PDF.")
@@ -743,6 +807,9 @@ class MainWindow(QMainWindow):
 
     def _on_toggle_attributes(self, checked: bool):
         self._mcd_canvas.set_show_attributes(checked)
+        self._crow_view.set_show_attributes(checked)
+        self._uml_view.set_show_attributes(checked)
+        self._refresh_notation_view()
 
     def _on_validate(self):
         self._output_panel.run_validation(self._project)
@@ -783,21 +850,30 @@ class MainWindow(QMainWindow):
         if dialog.exec():
             dialog.apply_to_project()
             self._mcd_canvas.apply_colors(self._project.colors)
+            self._refresh_notation_view()
             self._project.modified = True
             self._update_title()
             self._update_status("Diagram colors updated")
 
     def _on_zoom_in(self):
-        self._mcd_canvas.zoom_in()
+        self._diagram_view().zoom_in()
 
     def _on_zoom_out(self):
-        self._mcd_canvas.zoom_out()
+        self._diagram_view().zoom_out()
 
     def _on_zoom_reset(self):
-        self._mcd_canvas.zoom_reset()
+        self._diagram_view().zoom_reset()
 
     def _on_zoom_fit(self):
-        self._mcd_canvas.zoom_fit()
+        self._diagram_view().zoom_fit()
+
+    def _on_view_zoom_changed(self, view, percentage: int):
+        # Each diagram keeps its own zoom; the status bar shows the visible one's.
+        if view is self._diagram_view():
+            self._on_zoom_changed(percentage)
+
+    def _sync_zoom_controls(self):
+        self._on_zoom_changed(self._diagram_view().get_zoom_level())
 
     def _on_zoom_changed(self, percentage: int):
         self._zoom_label.setText(f"{percentage}%")
@@ -806,7 +882,7 @@ class MainWindow(QMainWindow):
         self._zoom_slider.blockSignals(False)
 
     def _on_zoom_slider_changed(self, value: int):
-        self._mcd_canvas._apply_zoom(value / 100.0)
+        self._diagram_view()._apply_zoom(value / 100.0)
 
     def closeEvent(self, event):
         if self._check_save():
