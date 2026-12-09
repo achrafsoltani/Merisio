@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Crow's Foot and UML tabs (Ctrl+3 and Ctrl+4) draw the MCD in crow's foot notation and as a UML class diagram. They are read-only, are redrawn from the model when shown and whenever it changes, and keep the MCD's layout. Each binary association becomes a line whose cardinalities move to the far end, where these notations write them. In crow's foot, an association with attributes, or with three or more entities, becomes an associative entity. In UML, an association with attributes gets an association class, and one of three or more entities is drawn with a diamond whose multiplicities state only what the MERISE cardinalities imply. Identifiers are marked `PK` in crow's foot and `{id}` in UML.
 - `merisio-cli export --notation crow` and `--notation uml` export these views headlessly; the default, `merise`, exports the MCD as before.
 
+### Fixed
+- On a desktop with a dark colour scheme, much of the interface was unreadable: table and tree rows alternated between dark and light, and the text of the MLD, the dictionary, the project tree, the SQL preview and dialog fields was near-white on light backgrounds. Merisio now sets a complete light palette of its own, and white rows alternating with light grey in every table and tree, so its light theme no longer mixes with the desktop's colours.
+- On a dark desktop, the icons of dialog buttons came from the desktop's icon theme and were nearly invisible on Merisio's light buttons; dialog buttons now carry text only.
+
 ### Changed
 - File > Export Diagram and the zoom controls act on the diagram of the current tab: the crow's foot or UML view on its own tab, and the MCD on the MCD and MLD tabs, as before.
 

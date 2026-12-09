@@ -36,7 +36,7 @@ def main():
     from PySide6.QtGui import QIcon
 
     from src.views.main_window import MainWindow
-    from src.utils.theme import get_stylesheet
+    from src.utils.theme import apply_theme
 
     # Enable high DPI scaling
     QApplication.setHighDpiScaleFactorRoundingPolicy(
@@ -55,9 +55,8 @@ def main():
         icon_path = os.path.join(base_path, "resources", "icons", "app_icon.png")
         app_icon = QIcon(icon_path)
 
-    # Set application style
-    app.setStyle("Fusion")
-    app.setStyleSheet(get_stylesheet())
+    # Merisio's light look, whatever the desktop's colour scheme
+    apply_theme(app)
 
     window = MainWindow()
     window.setWindowIcon(app_icon)

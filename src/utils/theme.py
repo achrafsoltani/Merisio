@@ -32,6 +32,78 @@ COLORS = {
 }
 
 
+def get_palette():
+    """A light palette in the stylesheet's colours, for every role and colour group.
+
+    The stylesheet sets only some colours of some widgets. Everything else, such as
+    the text of tables, trees and input fields, alternate table rows, headers and
+    combo boxes, comes from the palette, which Qt builds from the desktop's colour
+    scheme. On a dark desktop that mixed near-white text and dark rows with
+    Merisio's light backgrounds, leaving much of the text unreadable.
+    """
+    from PySide6.QtGui import QColor, QPalette
+
+    role = QPalette.ColorRole
+    colours = {
+        role.Window: COLORS["bg_main"],
+        role.WindowText: COLORS["text_primary"],
+        role.Base: "#FFFFFF",
+        role.AlternateBase: COLORS["bg_main"],
+        role.Text: COLORS["text_primary"],
+        role.PlaceholderText: COLORS["text_muted"],
+        role.Button: COLORS["bg_sidebar"],
+        role.ButtonText: COLORS["text_primary"],
+        role.BrightText: "#FFFFFF",
+        role.Highlight: COLORS["bg_selected"],
+        role.HighlightedText: COLORS["text_primary"],
+        role.Link: COLORS["primary"],
+        role.LinkVisited: COLORS["primary_hover"],
+        role.ToolTipBase: "#FFFFFF",
+        role.ToolTipText: COLORS["text_primary"],
+        role.Light: "#FFFFFF",
+        role.Midlight: COLORS["border_light"],
+        role.Mid: COLORS["border"],
+        role.Dark: COLORS["text_muted"],
+        role.Shadow: COLORS["text_secondary"],
+    }
+    if hasattr(role, "Accent"):  # Qt 6.6+
+        colours[role.Accent] = COLORS["primary"]
+
+    palette = QPalette()
+    for colour_role, colour in colours.items():
+        palette.setColor(colour_role, QColor(colour))  # every colour group
+    for colour_role in (role.WindowText, role.Text, role.ButtonText):
+        palette.setColor(QPalette.ColorGroup.Disabled, colour_role, QColor(COLORS["text_muted"]))
+    return palette
+
+
+def light_style(base=None):
+    """The Fusion style (or `base`), without icons on dialog buttons: a dark desktop's
+    icon theme draws them in light colours, faint on Merisio's light buttons."""
+    from PySide6.QtWidgets import QProxyStyle, QStyle
+
+    class LightStyle(QProxyStyle):
+        def styleHint(self, hint, option=None, widget=None, return_data=None):
+            if hint == QStyle.StyleHint.SH_DialogButtonBox_ButtonsHaveIcons:
+                return 0
+            return super().styleHint(hint, option, widget, return_data)
+
+    return LightStyle(base if base is not None else "Fusion")
+
+
+def apply_theme(app) -> None:
+    """Give the application Merisio's light look, whatever the desktop's colour scheme:
+    the Fusion style, the light palette, then the stylesheet."""
+    from PySide6.QtCore import Qt
+
+    app.setStyle(light_style())  # first: setting a style resets the palette to the style's own
+    hints = app.styleHints()
+    if hasattr(hints, "setColorScheme"):  # Qt 6.8+
+        hints.setColorScheme(Qt.ColorScheme.Light)
+    app.setPalette(get_palette())
+    app.setStyleSheet(get_stylesheet())
+
+
 def get_stylesheet() -> str:
     """Get the application stylesheet."""
     return f"""
@@ -248,9 +320,17 @@ def get_stylesheet() -> str:
         border-color: {COLORS['primary']};
     }}
 
+    /* Tables and trees: white rows alternating with light grey, dark text. Set
+       here as well as in the palette, so that no desktop colour shows through. */
+    QTableView, QTreeView, QListView {{
+        background-color: #FFFFFF;
+        alternate-background-color: {COLORS['bg_main']};
+        color: {COLORS['text_primary']};
+    }}
+
     /* Table Widget */
     QTableWidget {{
-        background-color: {COLORS['bg_main']};
+        background-color: #FFFFFF;
         border: 1px solid {COLORS['border']};
         border-radius: 6px;
         gridline-color: {COLORS['border_light']};
@@ -276,7 +356,7 @@ def get_stylesheet() -> str:
 
     /* Tree Widget */
     QTreeWidget {{
-        background-color: {COLORS['bg_main']};
+        background-color: #FFFFFF;
         border: 1px solid {COLORS['border']};
         border-radius: 6px;
     }}
