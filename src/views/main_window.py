@@ -901,9 +901,9 @@ class MainWindow(QMainWindow):
         if dialog.exec():
             dialog.apply_to_project()
             self._mcd_canvas.apply_colors(self._project.colors)
-            self._refresh_notation_view()
-            self._project.modified = True
-            self._update_title()
+            # An undo step of its own: now that snapshots are copies, undoing a later
+            # edit would otherwise also bring back the colours from before the change.
+            self._on_modified()
             self._update_status("Diagram colors updated")
 
     def _on_zoom_in(self):

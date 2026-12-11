@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - On a desktop with a dark colour scheme, much of the interface was unreadable: table and tree rows alternated between dark and light, and the text of the MLD, the dictionary, the project tree, the SQL preview and dialog fields was near-white on light backgrounds. Merisio now sets a complete light palette of its own, and white rows alternating with light grey in every table and tree, so its light theme no longer mixes with the desktop's colours.
 - On a dark desktop, the icons of dialog buttons came from the desktop's icon theme and were nearly invisible on Merisio's light buttons; dialog buttons now carry text only.
+- Undo did not revert a column renamed in the MLD tab, nor a waypoint moved, added or removed on a link: the undo history shared these values with the open project, so each change reached the earlier steps as well. The history now keeps copies of its own, and a change of diagram colours is an undo step of its own, as the documentation already stated.
 
 ### Changed
 - File > Export Diagram and the zoom controls act on the diagram of the current tab: the crow's foot or UML view on its own tab, and the MCD on the MCD and MLD tabs, as before.

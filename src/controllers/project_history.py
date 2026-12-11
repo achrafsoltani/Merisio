@@ -11,8 +11,15 @@ changes — without per-mutation `Command` classes. Coarser granularity is the
 trade-off (each `modified` emission is one undo step), but for typical Merisio
 projects (a few dozen items, snapshots ~few KB), memory and rebuild cost are
 both negligible.
+
+The history keeps its own deep copies and hands out copies. `to_dict` returns
+some live containers (the MLD column renames, the colours, each link's
+waypoints) and `from_dict` adopts the containers it is given, so a stored
+snapshot would otherwise change with the project: an undo then restored the
+edit it was meant to revert (a column rename, a waypoint move).
 """
 
+from copy import deepcopy
 from typing import Optional
 
 from ..models.project import Project
@@ -36,7 +43,7 @@ class ProjectHistory:
 
         Call when opening or creating a project, so the user can't undo past
         the load point into an older session."""
-        self._stack = [project.to_dict()]
+        self._stack = [deepcopy(project.to_dict())]
         self._index = 0
 
     def clear(self) -> None:
@@ -48,12 +55,12 @@ class ProjectHistory:
         """Append a new snapshot after the current index, discarding any redo
         tail. Caps to MAX_HISTORY by dropping oldest entries."""
         if self._index < 0:
-            self._stack = [project.to_dict()]
+            self._stack = [deepcopy(project.to_dict())]
             self._index = 0
             return
         # Drop redo tail
         self._stack = self._stack[: self._index + 1]
-        self._stack.append(project.to_dict())
+        self._stack.append(deepcopy(project.to_dict()))
         self._index += 1
         # Cap from the bottom (oldest entries)
         if len(self._stack) > self.MAX_HISTORY:
@@ -73,7 +80,7 @@ class ProjectHistory:
         if not self.can_undo():
             return None
         self._index -= 1
-        return self._stack[self._index]
+        return deepcopy(self._stack[self._index])
 
     def redo(self) -> Optional[dict]:
         """Step the cursor forward one entry and return that snapshot, or
@@ -81,4 +88,4 @@ class ProjectHistory:
         if not self.can_redo():
             return None
         self._index += 1
-        return self._stack[self._index]
+        return deepcopy(self._stack[self._index])
