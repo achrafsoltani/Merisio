@@ -24,6 +24,7 @@ def load_project(file_path):
 def cmd_info(args):
     """Show project metadata and statistics."""
     from src.controllers.mcd_controller import MCDController
+    from src.utils.constants import NOTATION_NAMES
 
     project = load_project(args.file)
     controller = MCDController(project)
@@ -34,6 +35,7 @@ def cmd_info(args):
     print(f"Description:  {project.description or '(none)'}")
     print(f"Created:      {project.created_at}")
     print(f"Modified:     {project.modified_at}")
+    print(f"Notation:     {NOTATION_NAMES.get(project.notation, '(none recorded)')}")
     print(f"Entities:     {stats['entities']}")
     print(f"Associations: {stats['associations']}")
     print(f"Links:        {stats['links']}")
@@ -174,7 +176,8 @@ def cmd_export(args):
         print("Error: export requires -o / --output", file=sys.stderr)
         sys.exit(2)
 
-    renderer = HeadlessRenderer(project, notation=args.notation)
+    # The notation asked for, else the one the project records, else MERISE
+    renderer = HeadlessRenderer(project, notation=args.notation or project.notation or "merise")
     fmt = args.format.lower()
 
     if fmt == "png":
@@ -230,9 +233,10 @@ def main():
     export_parser.add_argument("-o", "--output", required=True, help="Output file path")
     export_parser.add_argument("--scale", type=float, default=2.0,
                                help="Scale factor for PNG export (default: 2.0)")
-    export_parser.add_argument("--notation", choices=["merise", "crow", "uml"], default="merise",
+    export_parser.add_argument("--notation", choices=["merise", "crow", "uml"], default=None,
                                help="Diagram notation: merise (the MCD), crow (crow's foot) "
-                                    "or uml (UML class diagram); default: merise")
+                                    "or uml (UML class diagram); default: the project's notation, "
+                                    "or merise if it records none")
 
     args = parser.parse_args()
 

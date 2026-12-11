@@ -35,6 +35,7 @@ A modern MERISE database modeling tool built with Python and PySide6.
   - SQL Preview: auto-generated PostgreSQL DDL
 - **Crow's Foot and UML Views** - Two read-only tabs that draw the MCD in crow's foot notation and as a UML class diagram, redrawn from the model on the MCD's layout
   - Each binary association's cardinalities move to the far end of the line, where these notations write them, with the same meaning
+  - Each project opens in the notation it records (Options > Project Notation); new projects take the default set in Options > Preferences
   - Crow's foot: an association with attributes, or with three or more entities, becomes an associative entity
   - UML: an association with attributes gets an association class; one of three or more entities is drawn with a diamond, whose multiplicities state only what the MERISE cardinalities imply
 - **Export** - Export diagrams to SVG, PNG, or PDF formats, from the MCD, Crow's Foot or UML tab
@@ -47,8 +48,8 @@ A modern MERISE database modeling tool built with Python and PySide6.
   - Editable column names (right-click or double-click to rename)
   - Custom names saved in project and used in SQL generation
 - **SQL Generation** - PostgreSQL CREATE TABLE statements
-- **Project Management** - Save/load projects in `.merisio` JSON format (file format v2.2)
-- **Options Menu** - Show/hide attributes, link style, diagram colors
+- **Project Management** - Save/load projects in `.merisio` JSON format (file format v2.3)
+- **Options Menu** - Show/hide attributes, link style, diagram colors, project notation, preferences
 
 ## Screenshots
 
@@ -229,7 +230,7 @@ merisio-cli project.merisio export --format svg -o diagram.svg
 merisio-cli project.merisio export --format pdf -o diagram.pdf
 merisio-cli project.merisio export --format png -o diagram.png --scale 3.0
 
-# Export the crow's foot or UML view
+# Export in another notation than the one the project records
 merisio-cli project.merisio export --notation crow --format svg -o crows-foot.svg
 merisio-cli project.merisio export --notation uml --format png -o uml.png
 ```
@@ -264,6 +265,8 @@ merisio-cli project.merisio export --notation uml --format png -o uml.png
 | Link Style > Orthogonal | Right-angle links |
 | Link Style > Straight | Direct line links |
 | Diagram Colors | Customize colors for entities, associations, and links |
+| Project Notation | The notation the project opens in: MERISE, Crow's Foot or UML, saved with the project |
+| Preferences | The notation given to new projects, kept between sessions |
 
 ## Project Structure
 
@@ -306,7 +309,7 @@ Merisio uses a JSON-based project format with the `.merisio` extension:
 
 ```json
 {
-  "version": "2.1",
+  "version": "2.3",
   "metadata": {
     "name": "Project Name",
     "description": "Project description",

@@ -9,7 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Crow's Foot and UML tabs (Ctrl+3 and Ctrl+4) draw the MCD in crow's foot notation and as a UML class diagram. They are read-only, are redrawn from the model when shown and whenever it changes, and keep the MCD's layout. Each binary association becomes a line whose cardinalities move to the far end, where these notations write them. In crow's foot, an association with attributes, or with three or more entities, becomes an associative entity. In UML, an association with attributes gets an association class, and one of three or more entities is drawn with a diamond whose multiplicities state only what the MERISE cardinalities imply. Identifiers are marked `PK` in crow's foot and `{id}` in UML.
-- `merisio-cli export --notation crow` and `--notation uml` export these views headlessly; the default, `merise`, exports the MCD as before.
+- `merisio-cli export --notation crow` and `--notation uml` export these views headlessly. Without `--notation`, export draws the notation the project records, or the MCD if it records none, as before.
+- Each project records the notation it opens in, MERISE, Crow's Foot or UML, chosen in Options > Project Notation and saved in its file; opening the project shows that notation's tab, while the model is still edited in MERISE. New projects take the default notation set in the new Options > Preferences dialog, and so do files that record none, such as those of Merisio 1.6 and earlier. `merisio-cli info` shows the notation.
 
 ### Fixed
 - On a desktop with a dark colour scheme, much of the interface was unreadable: table and tree rows alternated between dark and light, and the text of the MLD, the dictionary, the project tree, the SQL preview and dialog fields was near-white on light backgrounds. Merisio now sets a complete light palette of its own, and white rows alternating with light grey in every table and tree, so its light theme no longer mixes with the desktop's colours.
@@ -17,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - File > Export Diagram and the zoom controls act on the diagram of the current tab: the crow's foot or UML view on its own tab, and the MCD on the MCD and MLD tabs, as before.
+- File format **v2.3** adds the optional `notation`. Earlier files load unchanged; Merisio 1.6 opens 2.3 files and ignores the notation.
 
 ## [1.6.1] - 2026-11-24
 

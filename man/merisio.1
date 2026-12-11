@@ -58,7 +58,10 @@ association's cardinalities move to the far end of the line, where these
 notations write them. Crow's foot turns an association with attributes, or
 with three or more entities, into an associative entity; UML gives an
 association with attributes an association class and draws one of three or
-more entities with a diamond.
+more entities with a diamond. Each project records the notation it opens in,
+chosen in Options > Project Notation; the model is still edited in MERISE.
+New projects, and files that record no notation, take the default set in
+Options > Preferences.
 .TP
 .B Diagram Export
 Export diagrams to SVG, PNG, or PDF formats via File > Export Diagram.
@@ -71,11 +74,12 @@ Options > Diagram Colours.
 .SH FILE FORMAT
 Projects are stored as JSON files with the
 .B .merisio
-extension (format version 2.2). A project file contains metadata, MCD
+extension (format version 2.3). A project file contains metadata, MCD
 definitions (entities, associations, links with optional waypoints and
-cardinality label positions), MLD column overrides, and colour
-settings. Older 2.1 files load with empty waypoints and the default
-label position (0.2).
+cardinality label positions), MLD column overrides, colour settings,
+and the notation the project opens in. Files without a notation open in
+the default notation; older 2.1 files load with empty waypoints and the
+default label position (0.2).
 .SH KEYBOARD SHORTCUTS
 .TS
 l l.
@@ -103,6 +107,11 @@ Ctrl+Shift+0	Reset Zoom (100%)
 .TP
 .B 0
 Normal exit.
+.SH FILES
+.TP
+.I $XDG_CONFIG_HOME/Merisio/Merisio.conf
+The user's settings, such as the notation of new projects
+.RI "(by default " ~/.config/Merisio/Merisio.conf ).
 .SH SEE ALSO
 .BR merisio-cli (1)
 .SH AUTHOR

@@ -30,11 +30,9 @@ from dataclasses import dataclass, field
 from typing import Dict, List, Optional
 
 from ..models.project import Project
-
-MERISE = "merise"
-CROWS_FOOT = "crow"
-UML = "uml"
-NOTATIONS = (MERISE, CROWS_FOOT, UML)
+from ..utils.constants import (  # noqa: F401  (NOTATIONS is re-exported)
+    NOTATION_CROWS_FOOT as CROWS_FOOT, NOTATION_MERISE as MERISE, NOTATION_UML as UML, NOTATIONS,
+)
 # Exported diagrams are titled "Merisio " + this.
 NOTATION_TITLES = {
     MERISE: "MCD Diagram",

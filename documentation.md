@@ -237,7 +237,9 @@ An associative entity is joined to each participant by a line that reads "exactl
 
 On a UML diamond, the multiplicity at one end counts the objects at that end for each combination of objects at the other ends, which MERISE cardinalities do not state. Merisio shows only what they imply: `0..1` at an end when another end has a maximum of 1, since a combination that includes that partner can occur only once, and `0..*` otherwise. The lower bound is always 0, which the UML specification notes is typical for the ends of an n-ary association.
 
-Each view is exported from its tab with File > Export Diagram, or from the command line with `merisio-cli export --notation crow` or `--notation uml`.
+Each project records the notation it opens in, MERISE, Crow's Foot or UML, chosen in Options > Project Notation and saved in its file: opening the project shows the tab of that notation. The model is still edited in MERISE, on the MCD tab. New projects take the notation set in Options > Preferences, MERISE unless changed there, and so do files that record none, such as those saved by Merisio 1.6 and earlier; such a file records the notation when it is next saved. Choosing a notation marks the project as modified, and undo and redo leave it unchanged.
+
+Each view is exported from its tab with File > Export Diagram, or from the command line with `merisio-cli export`, which draws the project's notation unless `--notation crow`, `--notation uml` or `--notation merise` names another.
 
 ### SQL Generation
 
@@ -342,6 +344,8 @@ When launched without arguments, the graphical editor opens.
 | Link Style > Orthogonal | Right-angle links |
 | Link Style > Straight | Direct line links |
 | Diagram Colours | Customise colours for entities, associations, and links |
+| Project Notation | The notation the project opens in: MERISE, Crow's Foot or UML, saved with the project |
+| Preferences | The notation given to new projects, kept between sessions |
 
 ### Workflow Tips
 
@@ -397,7 +401,7 @@ merisio-cli --version    # Print version and exit
 merisio-cli project.merisio info
 ```
 
-Displays project name, author, description, creation and modification timestamps, and counts of entities, associations, links, and attributes.
+Displays project name, author, description, creation and modification timestamps, the notation the project records, and counts of entities, associations, links, and attributes.
 
 #### validate
 
@@ -440,7 +444,7 @@ merisio-cli project.merisio export --notation uml --format pdf -o uml.pdf
 - `--format FORMAT` - Export format: `png`, `svg`, or `pdf` (required)
 - `-o, --output PATH` - Output file path (required)
 - `--scale FACTOR` - Scale factor for PNG export (default: 2.0)
-- `--notation NOTATION` - Diagram notation: `merise` (the MCD, the default), `crow` (crow's foot) or `uml` (UML class diagram)
+- `--notation NOTATION` - Diagram notation: `merise` (the MCD), `crow` (crow's foot) or `uml` (UML class diagram); by default, the notation the project records, or `merise` if it records none
 
 ### Exit Codes
 
@@ -481,13 +485,13 @@ man ./man/merisio-cli.1
 
 ## File Format
 
-Projects are saved as JSON files with the `.merisio` extension (format version 2.1).
+Projects are saved as JSON files with the `.merisio` extension (format version 2.3). Version 2.2 added each link's `waypoints` and `card_t`, and version 2.3 the optional `notation`, which is `merise`, `crow` or `uml`; a file without it opens in the user's default notation.
 
 ### Schema
 
 ```json
 {
-  "version": "2.1",
+  "version": "2.3",
   "metadata": {
     "name": "Project Name",
     "description": "Project description",
@@ -527,7 +531,9 @@ Projects are saved as JSON files with the `.merisio` extension (format version 2
         "entity_id": "entity-uuid",
         "association_id": "assoc-uuid",
         "card_min": "1",
-        "card_max": "N"
+        "card_max": "N",
+        "waypoints": [],
+        "card_t": 0.2
       }
     ]
   },
@@ -542,7 +548,8 @@ Projects are saved as JSON files with the `.merisio` extension (format version 2
     "association_fill": "#FFF3E0",
     "association_border": "#F57C00",
     "link_color": "#000000"
-  }
+  },
+  "notation": "merise"
 }
 ```
 
@@ -606,6 +613,7 @@ Merisio/
 │   └── utils/              # Utilities
 │       ├── constants.py    # App constants and version
 │       ├── file_io.py      # JSON serialisation
+│       ├── settings.py     # User settings (the default notation)
 │       └── theme.py        # UI stylesheet
 └── tests/                  # Unit tests
     ├── test_models.py
@@ -635,6 +643,8 @@ Merisio/
 | `SQLGenerator` | Transforms MLD to PostgreSQL DDL |
 | `NotationMapper` | Maps the MCD onto crow's foot and UML notation |
 | `NotationView` | Read-only crow's foot or UML tab |
+| `AppSettings` | The user's settings, kept between sessions (the default notation) |
+| `PreferencesDialog` | Options > Preferences |
 | `HeadlessRenderer` | Offscreen diagram export (used by CLI) |
 
 ---

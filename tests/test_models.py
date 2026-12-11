@@ -271,8 +271,8 @@ class TestProject:
         assert all_attrs[0][0] == "Client"  # entity name
         assert all_attrs[0][1].name == "id"  # attribute
 
-    def test_version_is_2_2(self):
-        assert Project.VERSION == "2.2"
+    def test_version_is_2_3(self):
+        assert Project.VERSION == "2.3"
 
     def test_serialization_preserves_link_waypoints(self):
         project = Project()

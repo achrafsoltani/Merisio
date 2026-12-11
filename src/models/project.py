@@ -3,13 +3,14 @@ from datetime import datetime
 from .entity import Entity
 from .association import Association
 from .link import Link
-from .attribute import Attribute
+from .attribute import Attribute, InvalidProjectData, _shorten
+from ..utils.constants import NOTATIONS
 
 
 class Project:
     """Container for an entire Merisio project."""
 
-    VERSION = "2.2"  # Adds Link.waypoints for user-shaped relation paths
+    VERSION = "2.3"  # Adds the project's notation (2.2 added Link.waypoints)
 
     def __init__(self):
         self._entities: Dict[str, Entity] = {}
@@ -27,6 +28,10 @@ class Project:
 
         # MLD customizations: {"TABLE.original_col": "new_col_name"}
         self._mld_column_overrides: Dict[str, str] = {}
+
+        # Notation the project opens in: "merise", "crow" or "uml". None until one is
+        # chosen; the editor then gives the project the user's default notation.
+        self.notation: Optional[str] = None
 
         # Diagram colors (defaults)
         self.colors = {
@@ -187,7 +192,9 @@ class Project:
             "mld": {
                 "column_overrides": self._mld_column_overrides
             },
-            "colors": self.colors
+            "colors": self.colors,
+            # Absent when none is recorded: the opener's default notation applies
+            **({"notation": self.notation} if self.notation is not None else {}),
         }
 
     @classmethod
@@ -225,6 +232,13 @@ class Project:
         # Load colors (merge with defaults to handle missing keys)
         saved_colors = data.get("colors", {})
         project.colors.update(saved_colors)
+
+        # Preferred notation (format 2.3; absent from older files)
+        notation = data.get("notation")
+        if notation is not None and notation not in NOTATIONS:
+            raise InvalidProjectData(
+                f"unknown notation: {_shorten(notation)} (expected {', '.join(NOTATIONS)})")
+        project.notation = notation
 
         project.modified = False
         return project

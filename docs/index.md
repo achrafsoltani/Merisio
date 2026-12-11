@@ -40,6 +40,7 @@ All packages include both the GUI application (`merisio`) and the CLI tool (`mer
 ### Crow's Foot and UML Views
 - Two read-only tabs draw the MCD in crow's foot notation and as a UML class diagram, redrawn from the model on the MCD's layout
 - Each binary association's cardinalities move to the far end of the line, where these notations write them, with the same meaning
+- Each project opens in the notation it records, chosen in Options > Project Notation; new projects take the default set in Options > Preferences
 - Crow's foot turns an association with attributes, or with three or more entities, into an associative entity
 - UML gives an association with attributes an association class, and draws one of three or more entities with a diamond whose multiplicities state only what the MERISE cardinalities imply
 - Both views export to SVG, PNG or PDF, from their tab or with `merisio-cli export --notation crow|uml`

@@ -30,6 +30,18 @@ DATA_TYPES = [
 # Data types that take a size, as in VARCHAR(50)
 SIZED_DATA_TYPES = ("VARCHAR", "CHAR", "DECIMAL")
 
+# Diagram notations. The model is always the MCD, edited in MERISE; the other
+# notations draw it. Each project records the one it opens in.
+NOTATION_MERISE = "merise"
+NOTATION_CROWS_FOOT = "crow"
+NOTATION_UML = "uml"
+NOTATIONS = (NOTATION_MERISE, NOTATION_CROWS_FOOT, NOTATION_UML)
+NOTATION_NAMES = {
+    NOTATION_MERISE: "MERISE",
+    NOTATION_CROWS_FOOT: "Crow's Foot",
+    NOTATION_UML: "UML",
+}
+
 # Cardinality values
 CARDINALITY_MIN = ["0", "1"]
 CARDINALITY_MAX = ["1", "N"]

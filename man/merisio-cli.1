@@ -41,7 +41,8 @@ Show project metadata and statistics.
 .RE
 .PP
 Displays the project name, author, description, creation and modification
-timestamps, and counts of entities, associations, links, and attributes.
+timestamps, the notation the project records, and counts of entities,
+associations, links, and attributes.
 .SS validate
 Validate the MCD model.
 .PP
@@ -131,8 +132,10 @@ Scale factor for PNG export. Default is 2.0. Ignored for SVG and PDF.
 .TP
 .BR \-\-notation " " \fInotation\fP
 Diagram notation. Must be one of:
-.BR merise " (the MCD, the default), " crow " (crow's foot) or " uml
-(UML class diagram).
+.BR merise " (the MCD), " crow " (crow's foot) or " uml
+(UML class diagram). By default, the notation the project records, or
+.B merise
+if it records none.
 .SH EXIT STATUS
 .TP
 .B 0

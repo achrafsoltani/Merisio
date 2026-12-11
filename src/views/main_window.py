@@ -5,13 +5,15 @@ from PySide6.QtWidgets import (
     QSplitter,
 )
 from PySide6.QtCore import Qt, QSize
-from PySide6.QtGui import QAction, QKeySequence, QIcon
+from PySide6.QtGui import QAction, QActionGroup, QKeySequence, QIcon
 import os
 
 from ..models.project import Project
 from ..utils.constants import (
     APP_NAME, APP_VERSION, FILE_EXTENSION, FILE_FILTER, MSD_FILE_FILTER, OPEN_FILE_FILTER,
+    NOTATION_CROWS_FOOT, NOTATION_MERISE, NOTATION_NAMES, NOTATION_UML, NOTATIONS,
 )
+from ..utils.settings import AppSettings
 from ..utils.file_io import FileIO, ProjectLoadError
 from ..controllers.mcd_controller import MCDController
 from ..controllers.project_history import ProjectHistory
@@ -30,10 +32,14 @@ class MainWindow(QMainWindow):
 
     # Central tabs, in order
     MCD_TAB, MLD_TAB, CROW_TAB, UML_TAB = range(4)
+    # The tab a project opens on: the one that draws its notation
+    NOTATION_TABS = {NOTATION_MERISE: MCD_TAB, NOTATION_CROWS_FOOT: CROW_TAB, NOTATION_UML: UML_TAB}
 
-    def __init__(self):
+    def __init__(self, settings: AppSettings = None):
         super().__init__()
+        self._settings = settings if settings is not None else AppSettings()
         self._project = Project()
+        self._project.notation = self._settings.default_notation()
         self._project_history = ProjectHistory()
         # Flag set while restoring a snapshot, so the canvas's modified signal
         # doesn't push a fresh snapshot mid-restore (which would clear redo).
@@ -43,7 +49,7 @@ class MainWindow(QMainWindow):
         self._setup_toolbar()
         self._connect_signals()
         self._mcd_canvas.apply_colors(self._project.colors)
-        self._tabs.setCurrentIndex(0)  # Start on MCD tab
+        self._show_project_notation()
         self._project_history.init(self._project)
         self._update_title()
         self._update_undo_redo_actions()
@@ -428,6 +434,24 @@ class MainWindow(QMainWindow):
         colors_action.triggered.connect(self._on_diagram_colors)
         options_menu.addAction(colors_action)
 
+        # The notation the project opens in, saved with it (the model stays the MCD)
+        notation_menu = options_menu.addMenu("Project &Notation")
+        self._notation_group = QActionGroup(self)
+        self._notation_actions = {}
+        for notation in NOTATIONS:
+            action = QAction(NOTATION_NAMES[notation], self)
+            action.setCheckable(True)
+            action.triggered.connect(lambda checked=False, n=notation: self._on_project_notation(n))
+            self._notation_group.addAction(action)
+            notation_menu.addAction(action)
+            self._notation_actions[notation] = action
+
+        options_menu.addSeparator()
+
+        preferences_action = QAction("&Preferences...", self)
+        preferences_action.triggered.connect(self._on_preferences)
+        options_menu.addAction(preferences_action)
+
         # Help menu
         help_menu = menubar.addMenu("&Help")
 
@@ -603,6 +627,8 @@ class MainWindow(QMainWindow):
         so the resulting modified emission doesn't loop back into a new push."""
         restored = Project.from_dict(snapshot)
         restored.file_path = self._project.file_path
+        # The notation is a setting, not an edit: undo and redo leave it alone.
+        restored.notation = self._project.notation
         restored.modified = True  # Conservative: any undo/redo counts as unsaved.
         self._restoring_snapshot = True
         try:
@@ -640,6 +666,10 @@ class MainWindow(QMainWindow):
 
     def _set_project(self, project: Project):
         """Update all views with a new project."""
+        if project.notation is None:
+            # A new project, or a file that records no notation (Merisio 1.6 and
+            # earlier): it opens in the user's default, saved with it from then on.
+            project.notation = self._settings.default_notation()
         self._project = project
         self._output_panel.set_project(project)
         self._mcd_canvas.set_project(project)
@@ -657,8 +687,29 @@ class MainWindow(QMainWindow):
         # can't undo back into the previous session. When restoring a snapshot
         # we leave the existing history intact.
         if not self._restoring_snapshot:
+            self._show_project_notation()
             self._project_history.init(project)
             self._update_undo_redo_actions()
+
+    def _show_project_notation(self):
+        """Tick the project's notation in the menu and open the tab that draws it."""
+        self._notation_actions[self._project.notation].setChecked(True)
+        self._tabs.setCurrentIndex(self.NOTATION_TABS[self._project.notation])
+
+    def _on_project_notation(self, notation: str):
+        if notation != self._project.notation:
+            self._project.notation = notation
+            self._project.modified = True
+            self._update_title()
+            self._update_status(f"Project notation: {NOTATION_NAMES[notation]}")
+        self._show_project_notation()
+
+    def _on_preferences(self):
+        from .dialogs.preferences_dialog import PreferencesDialog
+        dialog = PreferencesDialog(self._settings, parent=self)
+        if dialog.exec():
+            dialog.apply()
+            self._update_status("Preferences saved")
 
     def _check_save(self) -> bool:
         if not self._project.modified:
