@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On a dark desktop, the icons of dialog buttons came from the desktop's icon theme and were nearly invisible on Merisio's light buttons; dialog buttons now carry text only.
 - Undo did not revert a column renamed in the MLD tab, nor a waypoint moved, added or removed on a link: the undo history shared these values with the open project, so each change reached the earlier steps as well. The history now keeps copies of its own, and a change of diagram colours is an undo step of its own, as the documentation already stated.
 - Undoing an edit also brought back the project's previous name, author and description when they had been changed before it in Project Properties; such a change is now an undo step of its own.
+- Fit to View on the MCD could scale the diagram beyond the 25% to 400% zoom range while the status bar showed a value within it, so the following zoom steps started from the wrong level.
 
 ### Changed
 - File > Export Diagram and the zoom controls act on the diagram of the current tab: the crow's foot or UML view on its own tab, and the MCD on the MCD and MLD tabs, as before.

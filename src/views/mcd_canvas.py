@@ -633,19 +633,16 @@ class MCDCanvas(QGraphicsView):
         margin = 50
         items_rect.adjust(-margin, -margin, margin, margin)
 
-        # Fit to view
-        self.fitInView(items_rect, Qt.KeepAspectRatio)
-
-        # Calculate and store the new zoom level
+        # The zoom that fits, within the limits; scale to exactly that, so that the
+        # zoom shown is the zoom applied and later steps start from it
         view_rect = self.viewport().rect()
         scale_x = view_rect.width() / items_rect.width()
         scale_y = view_rect.height() / items_rect.height()
-        new_zoom = min(scale_x, scale_y)
-
-        # Clamp to limits
-        new_zoom = max(self.ZOOM_MIN, min(self.ZOOM_MAX, new_zoom))
-        self._zoom_level = new_zoom
-        self.zoom_changed.emit(int(self._zoom_level * 100))
+        new_zoom = max(self.ZOOM_MIN, min(self.ZOOM_MAX, min(scale_x, scale_y)))
+        self.resetTransform()
+        self._zoom_level = 1.0
+        self._apply_zoom(new_zoom)
+        self.centerOn(items_rect.center())
 
     def _apply_zoom(self, new_zoom: float):
         """Apply a new zoom level."""
