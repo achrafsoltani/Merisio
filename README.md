@@ -22,7 +22,7 @@ A modern MERISE database modeling tool built with Python and PySide6.
   - "Tidy Up Link" to collapse near-collinear waypoints, "Straighten Link" to wipe them all
   - Draggable cardinality label position (stored as `card_t` in the file format)
   - Curves bow outward away from the diagram centroid
-- **Undo / Redo** *(v1.6.0)* - Ctrl+Z / Ctrl+Shift+Z covering every modification (drag, edit, waypoints, labels, colours, link style); snapshot-based 100-entry history
+- **Undo / Redo** *(v1.6.0)* - Ctrl+Z / Ctrl+Shift+Z covering every modification (drag, edit, waypoints, labels, MLD column renames, colours, project properties); snapshot-based 100-entry history
 - **Left Sidebar** - MySQL Workbench-inspired collapsible panel (Ctrl+B)
   - Minimap: bird's eye diagram overview with click-to-navigate
   - Project Tree: entities and associations navigator with selection sync

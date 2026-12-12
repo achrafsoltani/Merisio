@@ -48,3 +48,17 @@ def test_a_colour_change_is_an_undo_step_of_its_own(window, monkeypatch):
     window._on_undo()  # then the colour change
     assert window._project.colors["entity_fill"] == original
 
+
+def test_a_project_properties_change_is_an_undo_step_of_its_own(window, monkeypatch):
+    from src.views.dialogs.project_properties_dialog import ProjectPropertiesDialog
+    monkeypatch.setattr(ProjectPropertiesDialog, "exec", lambda self: True)
+    monkeypatch.setattr(ProjectPropertiesDialog, "apply_to_project",
+                        lambda self: setattr(self._project, "name", "Shop"))
+    window._on_project_properties()
+    window._project.add_entity(Entity(name="Customer"))
+    window._on_modified()
+    window._on_undo()  # undoes the entity only
+    assert not window._project.get_all_entities()
+    assert window._project.name == "Shop"
+    window._on_undo()  # then the new name
+    assert window._project.name == "Untitled Project"

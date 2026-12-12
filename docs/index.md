@@ -54,7 +54,7 @@ All packages include both the GUI application (`merisio`) and the CLI tool (`mer
 - Smooth Catmull-Rom curves through every waypoint (C¹ continuity), centroid-aware bend direction so curves bow outward
 
 ### Undo / Redo (v1.6.0)
-- Snapshot-based history of every modification (drag, edit, waypoint, label, colours, link style)
+- Snapshot-based history of every modification (drag, edit, waypoint, label, MLD column rename, colours, project properties)
 - `Ctrl+Z` to undo, `Ctrl+Shift+Z` to redo
 - 100-entry bounded stack; opening or creating a project re-seeds history
 

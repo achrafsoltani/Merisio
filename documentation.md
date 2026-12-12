@@ -201,7 +201,7 @@ The same Tidy Up / Straighten entries appear on the link's own right-click menu 
 
 ### Undo / Redo
 
-The editor maintains an undo history of up to 100 recent changes. Every modification — adding or removing items, drag moves, attribute edits, cardinality changes, waypoint operations, label drags, colour changes — is captured automatically. Use `Ctrl+Z` (or **Edit → Undo**) to step back and `Ctrl+Shift+Z` (or **Edit → Redo**) to step forward. Opening or creating a project re-seeds history so undo can't cross into a previous session.
+The editor maintains an undo history of up to 100 recent changes. Every modification — adding or removing items, drag moves, attribute edits, cardinality changes, waypoint operations, label drags, column renames in the MLD, colour changes, project properties — is captured automatically. Use `Ctrl+Z` (or **Edit → Undo**) to step back and `Ctrl+Shift+Z` (or **Edit → Redo**) to step forward. Opening or creating a project re-seeds history so undo can't cross into a previous session.
 
 ### Cardinalities
 

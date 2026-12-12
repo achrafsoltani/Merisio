@@ -870,8 +870,9 @@ class MainWindow(QMainWindow):
         dialog = ProjectPropertiesDialog(self._project, parent=self)
         if dialog.exec():
             dialog.apply_to_project()
-            self._project.modified = True
-            self._update_title()
+            # An undo step of its own, or undoing a later edit would also bring
+            # back the old name, author and description
+            self._on_modified()
             self._update_status("Project properties updated")
 
     def _on_about(self):
