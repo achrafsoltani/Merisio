@@ -47,6 +47,10 @@ Overview of all attributes across entities.
 .B MLD View
 Logical Data Model with auto-generated table/column tree view.
 Column names can be renamed by right-clicking or double-clicking.
+A one-to-many association puts a foreign key, and its attributes, in the
+table of the entity on the (x,1) side; a one-to-one association does the
+same on the (1,1) side, with a unique key; a many-to-many association, and
+any association of three or more entities, gets a table of its own.
 .TP
 .B SQL Generation
 PostgreSQL CREATE TABLE statements derived from the MLD.

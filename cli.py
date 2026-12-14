@@ -105,6 +105,8 @@ def cmd_mld(args):
                 flags.append(f"FK -> {col.references_table}.{col.references_column}")
             if not col.is_nullable:
                 flags.append("NOT NULL")
+            if table.is_unique(col.name):
+                flags.append("UNIQUE")
 
             flag_str = f"  [{', '.join(flags)}]" if flags else ""
             print(f"  {col.name} {col.data_type}{flag_str}")

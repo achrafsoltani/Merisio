@@ -197,6 +197,8 @@ class MLDView(QWidget):
                     fk_count += 1
                 if not column.is_nullable:
                     constraints.append("NOT NULL")
+                if table.is_unique(column.name):
+                    constraints.append("UNIQUE")
 
                 col_item.setText(2, ", ".join(constraints) if constraints else "")
 

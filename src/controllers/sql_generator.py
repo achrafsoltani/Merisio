@@ -1,12 +1,11 @@
 import re
-from typing import List, Tuple
+from typing import Optional
 
-from ..models.project import Project
-from ..models.entity import Entity
-from ..models.association import Association
-from ..models.link import Link
 from ..models.attribute import Attribute
+from ..models.mld import MLDTable
+from ..models.project import Project
 from ..utils.constants import DATA_TYPES, SIZED_DATA_TYPES
+from .mld_transformer import MLDTransformer
 from .pg_keywords import QUOTED_KEYWORDS
 
 # Names that PostgreSQL accepts unquoted, as in its own quote_ident()
@@ -15,12 +14,10 @@ _PLAIN_IDENTIFIER = re.compile(r"[a-z_][a-z0-9_]*")
 # Model types whose PostgreSQL spelling differs
 _POSTGRES_TYPES = {"DOUBLE": "DOUBLE PRECISION"}
 
-# (table, column, referenced table, referenced column), all quoted
-ForeignKey = Tuple[str, str, str, str]
-
 
 class SQLGenerator:
-    """Generates PostgreSQL DDL from MCD model."""
+    """Generates PostgreSQL DDL from the MLD that MLDTransformer derives from the MCD,
+    with the column names renamed in the MLD view."""
 
     def __init__(self, project: Project):
         self._project = project
@@ -37,142 +34,62 @@ class SQLGenerator:
         lines.append("-- PostgreSQL DDL")
         lines.append("")
 
-        foreign_keys: List[ForeignKey] = []
+        tables = MLDTransformer(self._project).transform()
+        for table in tables:
+            lines.append(self._create_table(table))
+            lines.append("")
 
-        # Generate tables for entities
-        for entity in self._project.get_all_entities():
-            table_sql = self._generate_entity_table(entity, foreign_keys)
-            if table_sql:
-                lines.append(table_sql)
-                lines.append("")
-
-        # Analyze associations and generate appropriate structures
-        for assoc in self._project.get_all_associations():
-            assoc_sql = self._generate_association_table(assoc, foreign_keys)
-            if assoc_sql:
-                lines.append(assoc_sql)
-                lines.append("")
-
+        foreign_keys = [(table, fk) for table in tables for fk in table.foreign_keys]
         if foreign_keys:
             lines.append("-- Foreign keys")
-            for table, column, ref_table, ref_column in foreign_keys:
+            for table, fk in foreign_keys:
+                columns = ", ".join(self._column_name(table.name, c) for c in fk.columns)
+                referenced = ", ".join(self._column_name(fk.references_table, c)
+                                       for c in fk.references_columns)
                 lines.append(
-                    f"ALTER TABLE {table} ADD FOREIGN KEY ({column}) "
-                    f"REFERENCES {ref_table}({ref_column});"
+                    f"ALTER TABLE {self._quote(table.name)} ADD FOREIGN KEY ({columns}) "
+                    f"REFERENCES {self._quote(fk.references_table)}({referenced});"
                 )
             lines.append("")
 
         return "\n".join(lines)
 
-    def _generate_entity_table(self, entity: Entity, foreign_keys: List[ForeignKey]) -> str:
-        """Generate CREATE TABLE statement for an entity."""
-        table_name = self._quote(self._safe_name(entity.name))
-        lines = []
-        lines.append(f"CREATE TABLE {table_name} (")
-
+    def _create_table(self, table: MLDTable) -> str:
+        """CREATE TABLE statement for one MLD table."""
         columns = []
         pk_columns = []
+        for column in table.columns:
+            name = self._column_name(table.name, column.name)
+            # A primary key is NOT NULL already, unless it is also a foreign key
+            not_null = (not column.is_nullable
+                        and (column.is_foreign_key or not column.is_primary_key))
+            columns.append(f"    {name} {self._column_type(column.attribute)}"
+                           + (" NOT NULL" if not_null else ""))
+            if column.is_primary_key:
+                pk_columns.append(name)
 
-        # Add columns from entity's own attributes
-        for attr in entity.attributes:
-            col_name = self._quote(self._get_column_name(entity.name, attr.name))
-            col_def = f"    {col_name} {self._column_type(attr)}"
-            if attr.is_primary_key:
-                pk_columns.append(col_name)
-            columns.append(col_def)
-
-        # Check if we need to add foreign keys from 1,1 or 0,1 relationships
-        links = self._project.get_links_for_entity(entity.id)
-        for link in links:
-            if link.cardinality_max == "1":  # This entity has (x,1) cardinality
-                # Get the other entity through the association
-                assoc_links = self._project.get_links_for_association(link.association_id)
-                for other_link in assoc_links:
-                    if other_link.entity_id != entity.id and other_link.cardinality_max == "N":
-                        # This is a N-1 relationship, add FK to this entity
-                        other_entity = self._project.get_entity(other_link.entity_id)
-                        if other_entity:
-                            for pk_attr in other_entity.get_primary_keys():
-                                # Original FK name before override
-                                original_fk_name = f"fk_{self._safe_name(other_entity.name)}_{pk_attr.name}"
-                                col_name = self._quote(self._get_column_name(entity.name, original_fk_name))
-                                ref_col = self._quote(self._get_column_name(other_entity.name, pk_attr.name))
-                                columns.append(f"    {col_name} {self._column_type(pk_attr)}")
-                                foreign_keys.append((
-                                    table_name, col_name,
-                                    self._quote(self._safe_name(other_entity.name)), ref_col,
-                                ))
-
-        # Add primary key constraint
         if pk_columns:
             columns.append(f"    PRIMARY KEY ({', '.join(pk_columns)})")
+        for group in table.unique_constraints:
+            columns.append(f"    UNIQUE ({', '.join(self._column_name(table.name, c) for c in group)})")
 
-        lines.append(",\n".join(columns))
-        lines.append(");")
+        return "\n".join([f"CREATE TABLE {self._quote(table.name)} (", ",\n".join(columns), ");"])
 
-        return "\n".join(lines)
+    def _column_name(self, table_name: str, original_name: str) -> str:
+        """The column's name in the SQL: renamed in the MLD view or not, made safe, and
+        quoted where PostgreSQL requires it. Renames are keyed by the table's name in
+        capitals, as the MLD view shows it."""
+        renamed = self._project.get_mld_column_name(table_name.upper(), original_name)
+        return self._quote(self._safe_name(renamed))
 
-    def _generate_association_table(self, assoc: Association, foreign_keys: List[ForeignKey]) -> str:
-        """Generate CREATE TABLE for associations that need junction tables."""
-        links = self._project.get_links_for_association(assoc.id)
-
-        if len(links) < 2:
-            return ""
-
-        # Check if this is a N-N relationship (needs junction table)
-        multiple_links = [link for link in links if link.cardinality_max == "N"]
-
-        # Also create junction table if association has carrying attributes
-        if len(multiple_links) >= 2 or assoc.has_attributes():
-            return self._generate_junction_table(assoc, links, foreign_keys)
-
-        return ""
-
-    def _generate_junction_table(self, assoc: Association, links: List[Link],
-                                 foreign_keys: List[ForeignKey]) -> str:
-        """Generate a junction table for N-N relationships."""
-        lines = []
-        table_name = self._quote(self._safe_name(assoc.name))
-        lines.append(f"CREATE TABLE {table_name} (")
-
-        columns = []
-        pk_columns = []
-
-        # Add foreign key columns for each linked entity
-        for link in links:
-            entity = self._project.get_entity(link.entity_id)
-            if entity:
-                for pk_attr in entity.get_primary_keys():
-                    # Original FK name before override
-                    original_fk_name = f"fk_{self._safe_name(entity.name)}_{pk_attr.name}"
-                    col_name = self._quote(self._get_column_name(assoc.name, original_fk_name))
-                    ref_col = self._quote(self._get_column_name(entity.name, pk_attr.name))
-                    columns.append(f"    {col_name} {self._column_type(pk_attr)} NOT NULL")
-                    pk_columns.append(col_name)
-                    foreign_keys.append((
-                        table_name, col_name, self._quote(self._safe_name(entity.name)), ref_col,
-                    ))
-
-        # Add carrying attributes (association's own attributes)
-        for attr in assoc.attributes:
-            col_name = self._quote(self._get_column_name(assoc.name, attr.name))
-            columns.append(f"    {col_name} {self._column_type(attr)}")
-
-        # Add primary key (composite of all foreign keys)
-        if pk_columns:
-            columns.append(f"    PRIMARY KEY ({', '.join(pk_columns)})")
-
-        lines.append(",\n".join(columns))
-        lines.append(");")
-
-        return "\n".join(lines)
-
-    def _column_type(self, attr: Attribute) -> str:
+    def _column_type(self, attr: Optional[Attribute]) -> str:
         """PostgreSQL type of a column, refusing anything but a known type and size.
 
         Project files are validated on load; this check stops any other path from
         putting arbitrary text into the generated SQL.
         """
+        if attr is None:
+            raise ValueError("a column has no attribute to take its type from")
         data_type = attr.data_type.upper()
         if data_type not in DATA_TYPES:
             raise ValueError(f"unknown data type {attr.data_type!r} for attribute {attr.name!r}")
@@ -198,9 +115,3 @@ class SQLGenerator:
         # Remove any non-alphanumeric characters except underscore
         safe = "".join(c for c in safe if c.isalnum() or c == "_")
         return safe
-
-    def _get_column_name(self, table_name: str, original_name: str) -> str:
-        """Get the column name, applying any MLD overrides."""
-        # Table names in MLD are uppercase
-        override = self._project.get_mld_column_name(table_name.upper(), original_name)
-        return self._safe_name(override)

@@ -218,6 +218,7 @@ The editor maintains an undo history of up to 100 recent changes. Every modifica
 - Table/column tree view
 - Editable column names: double-click or right-click to rename
 - Custom names saved in project and used in SQL generation
+- Constraints shown per column: `PK`, `FK`, `NOT NULL` and `UNIQUE`
 
 ### Crow's Foot and UML Views
 
@@ -243,12 +244,13 @@ Each view is exported from its tab with File > Export Diagram, or from the comma
 
 ### SQL Generation
 
-Generates PostgreSQL DDL with:
-- CREATE TABLE statements for entities
-- Primary key constraints
-- Foreign key constraints for 1-N relationships
-- Junction tables for N-N relationships
-- Carrying attributes in junction tables
+Generates PostgreSQL DDL from the MLD, so that the SQL always matches the MLD tab, with the column names renamed there:
+- CREATE TABLE statements for entities, and for the associations that need a table
+- Primary key constraints, `NOT NULL` on mandatory foreign keys, and `UNIQUE` on one-to-one foreign keys
+- Foreign keys as ALTER TABLE statements after the tables, one per relationship, over several columns when the referenced key is composite
+- The association's attributes in the table that receives its foreign key, or in its own table
+
+The rules are listed under [Transformation Rules](#transformation-rules-mcd-to-mld).
 
 ### Diagram Export
 
@@ -709,10 +711,12 @@ The MCD represents the business domain with:
 
 ### Transformation Rules (MCD to MLD)
 
-1. **Entity to Table** - Each entity becomes a table
-2. **(1,1)-(0,N)** - FK added to the "1" side table
-3. **(0,N)-(0,N)** - Junction table created
-4. **Carrying Attributes** - Added to junction table
+1. **Entity to table** - Each entity becomes a table, its identifier the primary key.
+2. **One to many, (x,1)-(x,N)** - The table of the entity on the (x,1) side receives the key of the other entity as a foreign key, `NOT NULL` when that side is (1,1). The association's attributes move into the same table, and no table is created for the association.
+3. **One to one, (x,1)-(x,1)** - The same, into the table of the entity on the (1,1) side, or on the first side when both sides are (1,1) or both (0,1); the foreign key is also `UNIQUE`.
+4. **Many to many, (x,N)-(x,N)** - A table whose primary key is made of the keys of both entities, with the association's attributes.
+5. **Three or more entities** - A table whose primary key is made of the keys of all the entities, with the association's attributes, whatever the cardinalities.
+6. **Names** - A foreign key is named `fk_<entity>_<key>`. A name already taken in its table gets the association's name as a suffix, or a number, so that a reflexive association and two associations between the same entities keep their own columns.
 
 ---
 

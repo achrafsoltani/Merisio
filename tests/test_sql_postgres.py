@@ -84,3 +84,60 @@ def test_bundled_example_runs_on_postgres():
 
 def test_reserved_words_types_and_cycles_run_on_postgres():
     run_on_postgres(SQLGenerator(stress_project()).generate())
+
+
+def associations_project() -> Project:
+    """One association of each kind that the MLD rules distinguish."""
+    project = Project()
+
+    def entity(name, *keys):
+        e = Entity(name=name, attributes=[Attribute(name=k, data_type="INT", is_primary_key=True)
+                                          for k in keys or (f"{name.lower()}_id",)])
+        project.add_entity(e)
+        return e
+
+    def association(name, *legs, attributes=()):
+        a = Association(name=name, attributes=[Attribute(name=n, data_type="DATE") for n in attributes])
+        project.add_association(a)
+        for e, card_min, card_max in legs:
+            _link(project, e, a, card_min, card_max)
+
+    person, passport, customer, order = (entity(n) for n in ("Person", "Passport", "Customer", "Order"))
+    course, teacher, room, employee = (entity(n) for n in ("Course", "Teacher", "Room", "Employee"))
+    flight, airport, booking = (entity(n) for n in ("Flight", "Airport", "Booking"))
+    hall = entity("Hall", "building", "number")
+    association("Owns", (person, "0", "1"), (passport, "1", "1"))                   # one to one
+    association("Places", (order, "1", "1"), (customer, "0", "N"), attributes=["placed_on"])
+    association("Teaches", (course, "1", "1"), (teacher, "0", "N"), (room, "0", "N"))
+    association("Manages", (employee, "0", "1"), (employee, "0", "N"))             # reflexive
+    association("Knows", (person, "0", "N"), (person, "0", "N"))                   # reflexive N-N
+    association("Departs", (flight, "1", "1"), (airport, "0", "N"))
+    association("Arrives", (flight, "1", "1"), (airport, "0", "N"))                # same entities
+    association("Reserves", (booking, "1", "1"), (hall, "0", "N"))                 # composite key
+    return project
+
+
+# Checks that PostgreSQL itself runs after the DDL: each raises, and stops psql, if it fails
+CONSTRAINT_CHECKS = """
+DO $$ BEGIN
+  IF (SELECT is_nullable FROM information_schema.columns
+      WHERE table_name = 'passport' AND column_name = 'fk_person_person_id') <> 'NO' THEN
+    RAISE EXCEPTION 'passport.fk_person_person_id should be NOT NULL';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM information_schema.table_constraints
+                 WHERE table_name = 'passport' AND constraint_type = 'UNIQUE') THEN
+    RAISE EXCEPTION 'passport should have a UNIQUE constraint';
+  END IF;
+  IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name IN ('owns', 'places')) THEN
+    RAISE EXCEPTION 'one-to-one and one-to-many associations need no table';
+  END IF;
+  IF (SELECT count(*) FROM information_schema.table_constraints
+      WHERE table_name = 'booking' AND constraint_type = 'FOREIGN KEY') <> 1 THEN
+    RAISE EXCEPTION 'booking should have one foreign key, over both columns of hall''s key';
+  END IF;
+END $$;
+"""
+
+
+def test_every_kind_of_association_runs_on_postgres():
+    run_on_postgres(SQLGenerator(associations_project()).generate() + CONSTRAINT_CHECKS)
