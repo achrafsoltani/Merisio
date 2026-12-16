@@ -5,7 +5,7 @@ All notable changes to Merisio will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.7.0] - 2026-12-16
 
 ### Added
 - Crow's Foot and UML tabs (Ctrl+3 and Ctrl+4) draw the MCD in crow's foot notation and as a UML class diagram. They are read-only, are redrawn from the model when shown and whenever it changes, and keep the MCD's layout. Each binary association becomes a line whose cardinalities move to the far end, where these notations write them. In crow's foot, an association with attributes, or with three or more entities, becomes an associative entity. In UML, an association with attributes gets an association class, and one of three or more entities is drawn with a diamond whose multiplicities state only what the MERISE cardinalities imply. Identifiers are marked `PK` in crow's foot and `{id}` in UML.
@@ -188,6 +188,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Linux desktop integration
 - Keyboard shortcuts (Ctrl+1-4 for tabs, Ctrl+N/O/S for file operations)
 
+[1.7.0]: https://github.com/AchrafSoltani/Merisio/compare/v1.6.1...v1.7.0
 [1.6.1]: https://github.com/AchrafSoltani/Merisio/compare/v1.6.0...v1.6.1
 [1.6.0]: https://github.com/AchrafSoltani/Merisio/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/AchrafSoltani/Merisio/compare/v1.4.3...v1.5.0

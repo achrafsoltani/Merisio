@@ -37,7 +37,7 @@ All packages include both the GUI application (`merisio`) and the CLI tool (`mer
 - Export diagrams to SVG, PNG, or PDF
 - `--help` and `--version` flags
 
-### Crow's Foot and UML Views
+### Crow's Foot and UML Views (v1.7.0)
 - Two read-only tabs draw the MCD in crow's foot notation and as a UML class diagram, redrawn from the model on the MCD's layout
 - Each binary association's cardinalities move to the far end of the line, where these notations write them, with the same meaning
 - Each project opens in the notation it records, chosen in Options > Project Notation; new projects take the default set in Options > Preferences
@@ -90,7 +90,7 @@ All packages include both the GUI application (`merisio`) and the CLI tool (`mer
 ### Linux (Debian/Ubuntu)
 
 ```bash
-sudo dpkg -i merisio_1.6.1_amd64.deb
+sudo dpkg -i merisio_1.7.0_amd64.deb
 ```
 
 This installs both `/usr/bin/merisio` (GUI) and `/usr/bin/merisio-cli` (CLI).

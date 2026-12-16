@@ -63,6 +63,11 @@
   <content_rating type="oars-1.1" />
 
   <releases>
+    <release version="1.7.0" date="2026-12-16">
+      <description>
+        <p>Two read-only tabs draw the conceptual model in crow's foot notation and as a UML class diagram, and merisio-cli exports both. Each project records the notation it opens in, with a default in the new Preferences dialog (file format 2.3). The logical model and the SQL follow the MERISE rules for every kind of association, among them one-to-one, reflexive and n-ary associations, and the SQL for reflexive associations, repeated associations and composite keys now runs on PostgreSQL. Undo now reverts column renames and waypoint edits and treats a Project Properties change as a step of its own, the interface stays readable on a dark desktop, and Fit to View applies the zoom it shows.</p>
+      </description>
+    </release>
     <release version="1.6.1" date="2026-11-24">
       <description>
         <p>Bug-fix and security release. Save As writes .merisio files instead of .asip; the generated SQL runs on PostgreSQL (reserved words quoted, foreign keys added after the tables, DOUBLE PRECISION); the MSD parser no longer hangs on a missing brace or a keyword used as a name; and project files are validated when opened, so that a crafted file cannot inject SQL.</p>

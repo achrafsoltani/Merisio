@@ -2,7 +2,7 @@
 
 A modern MERISE database modeling tool built with Python and PySide6.
 
-![Version](https://img.shields.io/badge/version-1.6.1-blue)
+![Version](https://img.shields.io/badge/version-1.7.0-blue)
 ![License](https://img.shields.io/badge/license-GPL%20v2-green)
 ![Python](https://img.shields.io/badge/python-3.11+-yellow)
 
@@ -33,7 +33,7 @@ A modern MERISE database modeling tool built with Python and PySide6.
   - Dictionary: attribute overview with selection highlighting
   - Validation: model validation results (F5 to validate)
   - SQL Preview: auto-generated PostgreSQL DDL
-- **Crow's Foot and UML Views** - Two read-only tabs that draw the MCD in crow's foot notation and as a UML class diagram, redrawn from the model on the MCD's layout
+- **Crow's Foot and UML Views** *(v1.7.0)* - Two read-only tabs that draw the MCD in crow's foot notation and as a UML class diagram, redrawn from the model on the MCD's layout
   - Each binary association's cardinalities move to the far end of the line, where these notations write them, with the same meaning
   - Each project opens in the notation it records (Options > Project Notation); new projects take the default set in Options > Preferences
   - Crow's foot: an association with attributes, or with three or more entities, becomes an associative entity
@@ -101,7 +101,7 @@ Download the latest release from the [Releases](https://github.com/AchrafSoltani
 
 **From .deb package (Debian/Ubuntu):**
 ```bash
-sudo dpkg -i merisio_1.6.1_amd64.deb
+sudo dpkg -i merisio_1.7.0_amd64.deb
 ```
 This installs both `merisio` (GUI) and `merisio-cli` (CLI) to `/usr/bin/`.
 
