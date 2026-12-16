@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - File > Export Diagram and the zoom controls act on the diagram of the current tab: the crow's foot or UML view on its own tab, and the MCD on the MCD and MLD tabs, as before.
 - File format **v2.3** adds the optional `notation`. Earlier files load unchanged; Merisio 1.6 opens 2.3 files and ignores the notation.
+- The GitHub Release now waits for the snap build, without depending on its success, so the `.snap` is attached to the release; it never was, as the release finished before the snap was built.
 
 ## [1.6.1] - 2026-11-24
 
