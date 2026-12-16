@@ -1,4 +1,4 @@
-"""The MLD tab: the constraints it shows."""
+"""The MLD tab: its constraints and the width of its columns."""
 
 import os
 
@@ -37,3 +37,13 @@ def test_a_one_to_one_key_is_shown_unique_and_not_null():
     view.generate_mld()
     assert rows(view)[("PASSPORT", "fk_person_person_id")].text(2) == "FK, NOT NULL, UNIQUE"
 
+
+def test_long_types_are_not_cut_short():
+    QApplication.instance() or QApplication([])
+    view = MLDView(one_to_one_project())
+    view.generate_mld()
+    tree, header = view._tree, view._tree.header()
+    assert rows(view)[("PERSON", "email")].text(1) == "VARCHAR(100)"
+    for section in range(3):
+        assert header.sectionSize(section) >= tree.sizeHintForColumn(section)
+    assert header.sectionSize(1) > tree.fontMetrics().horizontalAdvance("VARCHAR(100)")

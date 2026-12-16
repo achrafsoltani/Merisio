@@ -222,6 +222,13 @@ class MLDView(QWidget):
             # Expand table by default
             table_item.setExpanded(True)
 
+        # Widen the name, type and constraint columns to their contents, so that a
+        # type such as VARCHAR(100) is not cut short; a column is never narrowed.
+        header = self._tree.header()
+        for section in range(3):
+            header.resizeSection(section, max(header.sectionSize(section),
+                                              self._tree.sizeHintForColumn(section)))
+
         # Update statistics
         self._stats_label.setText(
             f"Tables: {table_count} | Columns: {column_count} | "

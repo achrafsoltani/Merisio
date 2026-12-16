@@ -218,7 +218,7 @@ The editor maintains an undo history of up to 100 recent changes. Every modifica
 - Table/column tree view
 - Editable column names: double-click or right-click to rename
 - Custom names saved in project and used in SQL generation
-- Constraints shown per column: `PK`, `FK`, `NOT NULL` and `UNIQUE`
+- Constraints shown per column: `PK`, `FK`, `NOT NULL` and `UNIQUE`; the name, type and constraint columns widen to fit their contents
 
 ### Crow's Foot and UML Views
 
