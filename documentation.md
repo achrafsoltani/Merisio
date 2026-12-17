@@ -11,8 +11,9 @@ A modern MERISE database modeling tool built with Python and PySide6.
 5. [CLI Usage](#cli-usage)
 6. [Man Pages](#man-pages)
 7. [File Format](#file-format)
-8. [Architecture](#architecture)
-9. [Development](#development)
+8. [MSD Text Format](#msd-text-format)
+9. [Architecture](#architecture)
+10. [Development](#development)
 
 ---
 
@@ -25,6 +26,15 @@ A modern MERISE database modeling tool built with Python and PySide6.
 
 ### Setup
 
+On Linux and macOS, `run.sh` creates a virtual environment in `.venv` and installs the dependencies on its first run, then starts the application:
+
+```bash
+cd Merisio
+./run.sh
+```
+
+To set it up by hand:
+
 1. Navigate to the project directory:
    ```bash
    cd Merisio
@@ -32,16 +42,16 @@ A modern MERISE database modeling tool built with Python and PySide6.
 
 2. Create a virtual environment:
    ```bash
-   python3 -m venv venv
+   python3 -m venv .venv
    ```
 
 3. Activate the virtual environment:
    ```bash
    # Linux/macOS
-   source venv/bin/activate
+   source .venv/bin/activate
 
    # Windows
-   venv\Scripts\activate
+   .venv\Scripts\activate
    ```
 
 4. Install dependencies:
@@ -52,7 +62,7 @@ A modern MERISE database modeling tool built with Python and PySide6.
 ### Running the Application
 
 ```bash
-./venv/bin/python main.py
+./.venv/bin/python main.py
 ```
 
 Or with activated virtual environment:
@@ -65,17 +75,17 @@ python main.py
 Download the latest release from the [Releases](https://github.com/AchrafSoltani/Merisio/releases) page.
 
 **Linux:**
-- `Merisio-x.x.x-linux-x64.tar.gz` - Portable archive
-- `merisio_x.x.x_amd64.deb` - Debian/Ubuntu package
+- `Merisio-linux-x64.tar.gz` - Portable archive
+- `merisio_x.y.z_amd64.deb` - Debian/Ubuntu package
 
 **Windows:**
-- `Merisio-x.x.x-windows-x64.zip` - Portable archive
+- `Merisio-windows-x64.zip` - Portable archive
 
 #### Linux Installation
 
 **From .deb package (Debian/Ubuntu):**
 ```bash
-sudo dpkg -i merisio_1.3.1_amd64.deb
+sudo dpkg -i merisio_1.7.0_amd64.deb
 ```
 This installs both `merisio` (GUI) and `merisio-cli` (CLI) to `/usr/bin/`.
 
@@ -90,6 +100,8 @@ cd Merisio-linux-x64
 ---
 
 ## Quick Start
+
+To explore a complete model first, open `examples/ecommerce.merisio` with File > Open. A model can also be written as text and imported: see [MSD Text Format](#msd-text-format).
 
 ### Creating Your First Model
 
@@ -123,7 +135,7 @@ cd Merisio-linux-x64
 
 7. **Validate and Generate SQL**
    - Press F5 or use Model > Validate to check the model
-   - Check the SQL Preview tab in the bottom output panel, or use Model > Generate SQL
+   - Check the SQL tab in the bottom output panel, or use Model > Generate SQL
 
 ---
 
@@ -152,7 +164,7 @@ The dictionary manages all attributes used in the model:
 Visual canvas for creating MERISE Conceptual Data Models:
 
 - **Entities** - Rounded rectangles (blue)
-- **Associations** - Diamond shapes (orange)
+- **Associations** - Rounded, pill-shaped boxes (orange)
 - **Links** - Lines with cardinality labels
 
 **Canvas Interactions:**
@@ -263,8 +275,10 @@ Export diagrams via File > Export Diagram. The diagram of the current tab is exp
 
 - **New Project** (Ctrl+N) - Create empty project
 - **Open** (Ctrl+O) - Load `.merisio` file
+- **Import MSD** - Build a project from an MSD text file (see [MSD Text Format](#msd-text-format))
 - **Save** (Ctrl+S) - Save current project
 - **Save As** (Ctrl+Shift+S) - Save with new name
+- **Project Properties** - The project's name, author and description
 
 ---
 
@@ -288,7 +302,7 @@ The interface uses a MySQL Workbench-inspired layout with three main areas:
 - **Bottom Output Panel** (toggle with Ctrl+J) — tabbed panel:
   - **Dictionary** — attribute overview; highlights selected entity's attributes in blue
   - **Validation** — model validation results (also triggered via Model > Validate or F5)
-  - **SQL Preview** — auto-generated PostgreSQL DDL, refreshed when the tab is selected
+  - **SQL** — the generated PostgreSQL DDL, refreshed when the tab is selected
 
 Selection is synchronised bidirectionally: clicking an item on the canvas updates the project tree and properties panel, and clicking in the project tree highlights and centres the item on the canvas.
 
@@ -334,8 +348,8 @@ When launched without arguments, the graphical editor opens.
 | Action | Description |
 |--------|-------------|
 | Validate (F5) | Run model validation and display results in the Validation output tab |
-| Generate MLD | Transform MCD to logical data model |
-| Generate SQL | Generate PostgreSQL DDL from the current model |
+| Generate MLD | Regenerate the logical data model and show the MLD tab |
+| Generate SQL | Regenerate the PostgreSQL DDL and show it in the output panel's SQL tab |
 
 ### Options Menu
 
@@ -362,6 +376,7 @@ When launched without arguments, the graphical editor opens.
 ### Validation Rules
 
 The validator checks for:
+- A project without entities
 - Entities without primary keys
 - Associations with fewer than 2 links
 - Orphan entities (not connected to any association)
@@ -375,8 +390,10 @@ The `merisio-cli` tool allows you to work with `.merisio` project files from the
 ### Synopsis
 
 ```
-merisio-cli [--help] [--version] <file.merisio> <command> [options]
+merisio-cli [--help] [--version] <file> <command> [options]
 ```
+
+`<file>` is a `.merisio` project, or an MSD text file for the `parse` command.
 
 ### Global Options
 
@@ -394,6 +411,7 @@ merisio-cli --version    # Print version and exit
 | `sql` | Generate PostgreSQL DDL |
 | `mld` | Show the logical data model (MLD tables) |
 | `export` | Export diagram to PNG, SVG, or PDF, in MERISE, crow's foot or UML notation |
+| `parse` | Convert an MSD text file into a `.merisio` project |
 
 ### Command Details
 
@@ -448,12 +466,24 @@ merisio-cli project.merisio export --notation uml --format pdf -o uml.pdf
 - `--scale FACTOR` - Scale factor for PNG export (default: 2.0)
 - `--notation NOTATION` - Diagram notation: `merise` (the MCD), `crow` (crow's foot) or `uml` (UML class diagram); by default, the notation the project records, or `merise` if it records none
 
+#### parse
+
+```bash
+merisio-cli schema.msd parse                     # Writes schema.merisio
+merisio-cli schema.msd parse -o project.merisio  # Writes project.merisio
+```
+
+Reads an MSD text file (see [MSD Text Format](#msd-text-format)), lays out the diagram and saves it as a `.merisio` project. Errors are reported with their line, and nothing is written.
+
+**Options:**
+- `-o, --output PATH` - Output file (default: the input's name with the `.merisio` extension)
+
 ### Exit Codes
 
 | Code | Meaning |
 |------|---------|
 | 0 | Success |
-| 1 | Validation failed (one or more errors in the MCD model) |
+| 1 | Validation failed (one or more errors in the MCD model), or the MSD file has errors |
 | 2 | Runtime error (file not found, write failure, unsupported format) |
 
 ---
@@ -488,6 +518,8 @@ man ./man/merisio-cli.1
 ## File Format
 
 Projects are saved as JSON files with the `.merisio` extension (format version 2.3). Version 2.2 added each link's `waypoints` and `card_t`, and version 2.3 the optional `notation`, which is `merise`, `crow` or `uml`; a file without it opens in the user's default notation.
+
+When it opens a file, Merisio checks that each attribute's type is one of its data types and that each size is a positive integer, and refuses a file that fails, giving the reason, so that a crafted file cannot slip SQL into the generated script.
 
 ### Schema
 
@@ -557,6 +589,60 @@ Projects are saved as JSON files with the `.merisio` extension (format version 2
 
 ---
 
+## MSD Text Format
+
+MSD (Merisio Schema Definition) describes an MCD as text, which suits version control and teaching material. File > Import MSD opens such a file in the editor, and `merisio-cli schema.msd parse` converts it into a `.merisio` project; in both cases Merisio lays out the diagram.
+
+```
+# An online shop (a line starting with # is a comment)
+
+project {
+    name: Shop
+    author: Merisio
+    description: Customers, orders and products
+}
+
+entity Customer {
+    *customer_id: INT
+    name: VARCHAR(100)
+    email: VARCHAR(100)
+}
+
+entity Order {
+    *order_id: INT
+    order_date: DATE
+}
+
+entity Product {
+    *product_id: INT
+    name: VARCHAR(100)
+    price: DECIMAL(10)
+}
+
+association places {
+}
+
+association contains {
+    quantity: INT
+}
+
+link Customer (0,N) places
+link Order (1,1) places
+link Order (1,N) contains
+link Product (0,N) contains
+```
+
+- **project** (optional) gives the name, author and description; without it, the project is named "Untitled Project".
+- **entity** lists its attributes as `name: TYPE`, with `*` before each identifier; several `*` make a composite identifier.
+- **association** lists the attributes it carries, if any.
+- **link** joins an entity to an association with the entity's cardinality: `(0,1)`, `(0,N)`, `(1,1)` or `(1,N)`.
+- Types are those of the [Data Dictionary](#data-dictionary), in upper or lower case; `VARCHAR`, `CHAR` and `DECIMAL` take a size, as in `VARCHAR(100)`.
+- The words `project`, `entity`, `association` and `link` may also serve as names.
+
+Errors are reported with their line, for example `shop.msd:3: error: unknown data type: 'VARCHR'`, and nothing is imported; a size given to a type that takes none only produces a warning.
+
+---
+
 ## Architecture
 
 ### Project Structure
@@ -567,6 +653,10 @@ Merisio/
 ├── cli.py                  # CLI entry point (merisio-cli)
 ├── build.py                # Build script for PyInstaller
 ├── requirements.txt        # Python dependencies
+├── run.sh                  # Launcher: creates .venv on first run, then starts the GUI
+├── examples/
+│   └── ecommerce.merisio   # Example project
+├── docs/                   # GitHub Pages site
 ├── packaging/              # Linux integration files
 │   ├── merisio.desktop                                # Desktop entry
 │   ├── com.github.achrafsoltani.Merisio.yml           # Flatpak manifest
@@ -598,28 +688,33 @@ Merisio/
 │   │   ├── notation_scene.py    # Crow's foot and UML drawing
 │   │   ├── notation_view.py     # Crow's Foot and UML tabs
 │   │   ├── sql_view.py          # SQL display
-│   │   ├── output_panel.py      # Bottom output panel (Dictionary, Validation, SQL Preview)
+│   │   ├── output_panel.py      # Bottom output panel (Dictionary, Validation, SQL)
 │   │   ├── sidebar/             # Left sidebar
 │   │   │   ├── minimap.py       # Bird's eye diagram overview
 │   │   │   ├── project_tree.py  # Entities/associations navigator
 │   │   │   └── properties_panel.py  # Selected item properties editor
-│   │   └── dialogs/             # Input dialogs
+│   │   └── dialogs/             # Entity, association, link, colour, project properties and preferences dialogs
 │   ├── controllers/        # Business logic
 │   │   ├── mcd_controller.py    # Validation and statistics
 │   │   ├── mld_transformer.py   # MCD to MLD transformation
 │   │   ├── notation_mapper.py   # MCD to crow's foot and UML mapping
+│   │   ├── project_history.py   # Undo and redo snapshots
 │   │   └── sql_generator.py     # DDL generation
 │   ├── export/             # Headless rendering
 │   │   ├── renderer.py     # Offscreen diagram export
 │   │   └── scene_export.py # PNG, SVG and PDF writers
+│   ├── msd/                # MSD text format
+│   │   ├── lexer.py        # Tokens
+│   │   ├── parser.py       # Syntax and checks
+│   │   ├── builder.py      # Parsed model to Project
+│   │   ├── layout.py       # Automatic placement
+│   │   └── errors.py       # Error reporting
 │   └── utils/              # Utilities
 │       ├── constants.py    # App constants and version
 │       ├── file_io.py      # JSON serialisation
 │       ├── settings.py     # User settings (the default notation)
-│       └── theme.py        # UI stylesheet
-└── tests/                  # Unit tests
-    ├── test_models.py
-    └── test_sql_generator.py
+│       └── theme.py        # Light palette, style and stylesheet
+└── tests/                  # pytest suite: models, MSD, MLD rules, SQL (also run on PostgreSQL), file loading, undo, notation views, settings and theme
 ```
 
 ### Design Patterns
@@ -648,6 +743,10 @@ Merisio/
 | `AppSettings` | The user's settings, kept between sessions (the default notation) |
 | `PreferencesDialog` | Options > Preferences |
 | `HeadlessRenderer` | Offscreen diagram export (used by CLI) |
+| `ProjectHistory` | Undo and redo history of project snapshots |
+| `FileIO` | Reads, checks and writes `.merisio` files |
+| `MSDParser` | Parses MSD text |
+| `MSDProjectBuilder` | Builds a project from parsed MSD, with its layout |
 
 ---
 
@@ -681,7 +780,13 @@ python build.py clean
 ### Running Tests
 
 ```bash
-./venv/bin/python -m pytest tests/ -v
+QT_QPA_PLATFORM=offscreen .venv/bin/python -m pytest
+```
+
+The interface tests run off screen. The tests that run the generated SQL on PostgreSQL are skipped unless `psql` is installed and `MERISIO_TEST_PG` names a database:
+
+```bash
+MERISIO_TEST_PG=postgresql://user:password@localhost:5432/postgres QT_QPA_PLATFORM=offscreen .venv/bin/python -m pytest
 ```
 
 ### Adding New Features

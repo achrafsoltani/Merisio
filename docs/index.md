@@ -10,6 +10,8 @@ Create MCD (Conceptual Data Model) diagrams, automatically generate MLD (Logical
 
 ![MCD Editor](mcd-editor.png)
 
+*The MCD editor with the e-commerce example, which you can [download](https://github.com/AchrafSoltani/Merisio/raw/main/examples/ecommerce.merisio) and open with File > Open.*
+
 ---
 
 ## Download
@@ -45,6 +47,10 @@ All packages include both the GUI application (`merisio`) and the CLI tool (`mer
 - UML gives an association with attributes an association class, and draws one of three or more entities with a diamond whose multiplicities state only what the MERISE cardinalities imply
 - Both views export to SVG, PNG or PDF, from their tab or with `merisio-cli export --notation crow|uml`
 
+![Crow's Foot tab](crows-foot.png)
+
+![UML tab](uml.png)
+
 ### Editing Relation Links (v1.6.0)
 - **Draggable waypoints** — select a link to reveal handles; drag bend points to reshape, drag a segment midpoint to insert a new bend
 - **Magnetic snap** during drag (20 scene units), with orthogonal segment-axis-lock when the segment is clearly horizontal or vertical
@@ -54,7 +60,7 @@ All packages include both the GUI application (`merisio`) and the CLI tool (`mer
 - Smooth Catmull-Rom curves through every waypoint (C¹ continuity), centroid-aware bend direction so curves bow outward
 
 ### Undo / Redo (v1.6.0)
-- Snapshot-based history of every modification (drag, edit, waypoint, label, MLD column rename, colours, project properties)
+- Snapshot-based history of every change to the model (drag, edit, waypoint, label, MLD column rename, colours, project properties)
 - `Ctrl+Z` to undo, `Ctrl+Shift+Z` to redo
 - 100-entry bounded stack; opening or creating a project re-seeds history
 
@@ -63,7 +69,35 @@ All packages include both the GUI application (`merisio`) and the CLI tool (`mer
 - Generate PostgreSQL DDL to stdout or file
 - Inspect MLD tables and columns
 - Export diagrams headlessly (PNG, SVG, PDF), in MERISE, crow's foot or UML notation
+- Convert MSD text files into projects
 - Full `--help` and `--version` support
+
+### MSD Text Format
+- Write a model as text and open it with File > Import MSD, or convert it with `merisio-cli schema.msd parse`; Merisio lays out the diagram
+- A `*` marks an identifier, and each `link` gives an entity's cardinality in an association
+
+```
+# A small shop
+project {
+    name: Shop
+}
+
+entity Customer {
+    *customer_id: INT
+    name: VARCHAR(100)
+}
+
+entity Order {
+    *order_id: INT
+    order_date: DATE
+}
+
+association places {
+}
+
+link Customer (0,N) places
+link Order (1,1) places
+```
 
 ### Data Dictionary
 - Overview of all attributes across entities
@@ -71,16 +105,19 @@ All packages include both the GUI application (`merisio`) and the CLI tool (`mer
 
 ### MLD View
 - Automatic Logical Data Model generation from MCD
+- Follows the MERISE rules for every association: one-to-many (with its attributes), one-to-one, many-to-many, three or more entities, reflexive associations and composite keys
+- Shows each column's `PK`, `FK`, `NOT NULL` and `UNIQUE` constraints
 - Editable column names (rename auto-generated foreign keys)
 - Custom names saved in project
 
 ### SQL Generation
-- PostgreSQL CREATE TABLE statements
-- Automatic primary/foreign key generation
-- Ready to execute scripts
+- PostgreSQL DDL built from the MLD: tables, primary keys, `NOT NULL` and `UNIQUE` constraints
+- Foreign keys added once every table exists, so tables that reference each other work
+- Ready to execute: the test suite runs the generated SQL on PostgreSQL 18 for every kind of association
 
 ### Project Management
-- Save/load projects in `.merisio` JSON format
+- Save/load projects in `.merisio` JSON format (file format v2.3)
+- Files are checked when opened: one with an unknown data type or an invalid size is refused, with the reason
 - Cross-platform compatibility
 
 ---
@@ -131,7 +168,7 @@ python cli.py        # CLI
 ## CLI Usage
 
 ```
-merisio-cli <file.merisio> <command> [options]
+merisio-cli <file> <command> [options]
 ```
 
 | Command | Description |
@@ -141,6 +178,7 @@ merisio-cli <file.merisio> <command> [options]
 | `sql` | Generate PostgreSQL DDL |
 | `mld` | Show the logical data model |
 | `export` | Export diagram to PNG, SVG, or PDF, in MERISE, crow's foot or UML notation |
+| `parse` | Convert an MSD text file into a `.merisio` project |
 
 ### Examples
 
@@ -167,6 +205,9 @@ merisio-cli project.merisio export --format png -o diagram.png --scale 3.0
 # Export the crow's foot or UML view
 merisio-cli project.merisio export --notation crow --format svg -o crows-foot.svg
 merisio-cli project.merisio export --notation uml --format png -o uml.png
+
+# Convert an MSD text file into a project
+merisio-cli schema.msd parse -o project.merisio
 ```
 
 ---
