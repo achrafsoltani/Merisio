@@ -1,11 +1,11 @@
 {
-  "version": "2.1",
+  "version": "2.3",
   "metadata": {
     "name": "E-Commerce",
     "description": "Classic e-commerce database model with customers, products, orders, and categories.",
     "author": "Merisio",
     "created_at": "2026-03-25T16:00:00",
-    "modified_at": "2026-03-25T16:00:00"
+    "modified_at": "2026-12-17T08:33:38.468631"
   },
   "mcd": {
     "entities": [
@@ -13,11 +13,36 @@
         "id": "e-customer",
         "name": "Customer",
         "attributes": [
-          {"name": "customer_id", "type": "INT", "size": null, "pk": true},
-          {"name": "first_name", "type": "VARCHAR", "size": 50, "pk": false},
-          {"name": "last_name", "type": "VARCHAR", "size": 50, "pk": false},
-          {"name": "email", "type": "VARCHAR", "size": 100, "pk": false},
-          {"name": "phone", "type": "VARCHAR", "size": 20, "pk": false}
+          {
+            "name": "customer_id",
+            "type": "INT",
+            "size": null,
+            "pk": true
+          },
+          {
+            "name": "first_name",
+            "type": "VARCHAR",
+            "size": 50,
+            "pk": false
+          },
+          {
+            "name": "last_name",
+            "type": "VARCHAR",
+            "size": 50,
+            "pk": false
+          },
+          {
+            "name": "email",
+            "type": "VARCHAR",
+            "size": 100,
+            "pk": false
+          },
+          {
+            "name": "phone",
+            "type": "VARCHAR",
+            "size": 20,
+            "pk": false
+          }
         ],
         "x": 80,
         "y": 60
@@ -26,10 +51,30 @@
         "id": "e-order",
         "name": "Order",
         "attributes": [
-          {"name": "order_id", "type": "INT", "size": null, "pk": true},
-          {"name": "order_date", "type": "DATE", "size": null, "pk": false},
-          {"name": "status", "type": "VARCHAR", "size": 20, "pk": false},
-          {"name": "total_amount", "type": "DECIMAL", "size": null, "pk": false}
+          {
+            "name": "order_id",
+            "type": "INT",
+            "size": null,
+            "pk": true
+          },
+          {
+            "name": "order_date",
+            "type": "DATE",
+            "size": null,
+            "pk": false
+          },
+          {
+            "name": "status",
+            "type": "VARCHAR",
+            "size": 20,
+            "pk": false
+          },
+          {
+            "name": "total_amount",
+            "type": "DECIMAL",
+            "size": null,
+            "pk": false
+          }
         ],
         "x": 480,
         "y": 60
@@ -38,11 +83,36 @@
         "id": "e-product",
         "name": "Product",
         "attributes": [
-          {"name": "product_id", "type": "INT", "size": null, "pk": true},
-          {"name": "name", "type": "VARCHAR", "size": 100, "pk": false},
-          {"name": "description", "type": "TEXT", "size": null, "pk": false},
-          {"name": "price", "type": "DECIMAL", "size": null, "pk": false},
-          {"name": "stock", "type": "INT", "size": null, "pk": false}
+          {
+            "name": "product_id",
+            "type": "INT",
+            "size": null,
+            "pk": true
+          },
+          {
+            "name": "name",
+            "type": "VARCHAR",
+            "size": 100,
+            "pk": false
+          },
+          {
+            "name": "description",
+            "type": "TEXT",
+            "size": null,
+            "pk": false
+          },
+          {
+            "name": "price",
+            "type": "DECIMAL",
+            "size": null,
+            "pk": false
+          },
+          {
+            "name": "stock",
+            "type": "INT",
+            "size": null,
+            "pk": false
+          }
         ],
         "x": 480,
         "y": 380
@@ -51,9 +121,24 @@
         "id": "e-category",
         "name": "Category",
         "attributes": [
-          {"name": "category_id", "type": "INT", "size": null, "pk": true},
-          {"name": "name", "type": "VARCHAR", "size": 50, "pk": false},
-          {"name": "description", "type": "TEXT", "size": null, "pk": false}
+          {
+            "name": "category_id",
+            "type": "INT",
+            "size": null,
+            "pk": true
+          },
+          {
+            "name": "name",
+            "type": "VARCHAR",
+            "size": 50,
+            "pk": false
+          },
+          {
+            "name": "description",
+            "type": "TEXT",
+            "size": null,
+            "pk": false
+          }
         ],
         "x": 880,
         "y": 380
@@ -62,11 +147,36 @@
         "id": "e-address",
         "name": "Address",
         "attributes": [
-          {"name": "address_id", "type": "INT", "size": null, "pk": true},
-          {"name": "street", "type": "VARCHAR", "size": 200, "pk": false},
-          {"name": "city", "type": "VARCHAR", "size": 50, "pk": false},
-          {"name": "zip_code", "type": "VARCHAR", "size": 10, "pk": false},
-          {"name": "country", "type": "VARCHAR", "size": 50, "pk": false}
+          {
+            "name": "address_id",
+            "type": "INT",
+            "size": null,
+            "pk": true
+          },
+          {
+            "name": "street",
+            "type": "VARCHAR",
+            "size": 200,
+            "pk": false
+          },
+          {
+            "name": "city",
+            "type": "VARCHAR",
+            "size": 50,
+            "pk": false
+          },
+          {
+            "name": "zip_code",
+            "type": "VARCHAR",
+            "size": 10,
+            "pk": false
+          },
+          {
+            "name": "country",
+            "type": "VARCHAR",
+            "size": 50,
+            "pk": false
+          }
         ],
         "x": 80,
         "y": 380
@@ -75,10 +185,30 @@
         "id": "e-payment",
         "name": "Payment",
         "attributes": [
-          {"name": "payment_id", "type": "INT", "size": null, "pk": true},
-          {"name": "method", "type": "VARCHAR", "size": 30, "pk": false},
-          {"name": "amount", "type": "DECIMAL", "size": null, "pk": false},
-          {"name": "payment_date", "type": "DATE", "size": null, "pk": false}
+          {
+            "name": "payment_id",
+            "type": "INT",
+            "size": null,
+            "pk": true
+          },
+          {
+            "name": "method",
+            "type": "VARCHAR",
+            "size": 30,
+            "pk": false
+          },
+          {
+            "name": "amount",
+            "type": "DECIMAL",
+            "size": null,
+            "pk": false
+          },
+          {
+            "name": "payment_date",
+            "type": "DATE",
+            "size": null,
+            "pk": false
+          }
         ],
         "x": 880,
         "y": 60
@@ -96,8 +226,18 @@
         "id": "a-contains",
         "name": "contains",
         "attributes": [
-          {"name": "quantity", "type": "INT", "size": null, "pk": false},
-          {"name": "unit_price", "type": "DECIMAL", "size": null, "pk": false}
+          {
+            "name": "quantity",
+            "type": "INT",
+            "size": null,
+            "pk": false
+          },
+          {
+            "name": "unit_price",
+            "type": "DECIMAL",
+            "size": null,
+            "pk": false
+          }
         ],
         "x": 480,
         "y": 220
@@ -130,70 +270,90 @@
         "entity_id": "e-customer",
         "association_id": "a-places",
         "card_min": "1",
-        "card_max": "N"
+        "card_max": "N",
+        "waypoints": [],
+        "card_t": 0.2
       },
       {
         "id": "l-order-places",
         "entity_id": "e-order",
         "association_id": "a-places",
         "card_min": "1",
-        "card_max": "1"
+        "card_max": "1",
+        "waypoints": [],
+        "card_t": 0.2
       },
       {
         "id": "l-order-contains",
         "entity_id": "e-order",
         "association_id": "a-contains",
         "card_min": "1",
-        "card_max": "N"
+        "card_max": "N",
+        "waypoints": [],
+        "card_t": 0.2
       },
       {
         "id": "l-product-contains",
         "entity_id": "e-product",
         "association_id": "a-contains",
         "card_min": "0",
-        "card_max": "N"
+        "card_max": "N",
+        "waypoints": [],
+        "card_t": 0.2
       },
       {
         "id": "l-product-belongs",
         "entity_id": "e-product",
         "association_id": "a-belongs_to",
         "card_min": "1",
-        "card_max": "1"
+        "card_max": "1",
+        "waypoints": [],
+        "card_t": 0.2
       },
       {
         "id": "l-category-belongs",
         "entity_id": "e-category",
         "association_id": "a-belongs_to",
         "card_min": "0",
-        "card_max": "N"
+        "card_max": "N",
+        "waypoints": [],
+        "card_t": 0.2
       },
       {
         "id": "l-customer-lives",
         "entity_id": "e-customer",
         "association_id": "a-lives_at",
         "card_min": "1",
-        "card_max": "N"
+        "card_max": "N",
+        "waypoints": [],
+        "card_t": 0.2
       },
       {
         "id": "l-address-lives",
         "entity_id": "e-address",
         "association_id": "a-lives_at",
         "card_min": "0",
-        "card_max": "N"
+        "card_max": "N",
+        "waypoints": [],
+        "card_t": 0.2
       },
       {
         "id": "l-order-paid",
         "entity_id": "e-order",
         "association_id": "a-paid_by",
         "card_min": "1",
-        "card_max": "1"
+        "card_max": "1",
+        "waypoints": [],
+        "card_t": 0.2
       },
       {
         "id": "l-payment-paid",
         "entity_id": "e-payment",
         "association_id": "a-paid_by",
         "card_min": "1",
-        "card_max": "1"
+        "card_max": "1",
+        "waypoints": [],
+        "card_t": 0.2
       }
     ]
   },
@@ -206,5 +366,6 @@
     "association_fill": "#FFF3E0",
     "association_border": "#F57C00",
     "link_color": "#000000"
-  }
+  },
+  "notation": "merise"
 }
