@@ -11,7 +11,7 @@ merisio \- a modern MERISE database modeling tool
 is a graphical MERISE database modeling application built with Python and
 PySide6. It provides a visual editor for creating and editing Conceptual Data
 Models (MCD), viewing the derived Logical Data Model (MLD), and generating
-PostgreSQL DDL statements.
+PostgreSQL DDL statements. A model can also be imported from an MSD text file.
 .PP
 When launched without arguments, the graphical editor opens.
 .SH OPTIONS
@@ -75,6 +75,11 @@ UML view.
 .B Diagram Colours
 Customisable colours for entities, associations, and links via
 Options > Diagram Colours.
+.TP
+.B MSD Import
+File > Import MSD builds a project from an MSD text file, described under
+MSD FORMAT, and lays out its diagram. Errors are listed with their line
+numbers, and nothing is imported.
 .SH FILE FORMAT
 Projects are stored as JSON files with the
 .B .merisio
@@ -84,6 +89,63 @@ cardinality label positions), MLD column overrides, colour settings,
 and the notation the project opens in. Files without a notation open in
 the default notation; older 2.1 files load with empty waypoints and the
 default label position (0.2).
+.SH MSD FORMAT
+An MSD (Merisio Schema Definition) file describes an MCD as text; File >
+Import MSD opens one, and the
+.B parse
+command of
+.BR merisio-cli (1)
+converts one into a
+.B .merisio
+project. A
+.B #
+or
+.B //
+starts a comment, which runs to the end of the line. An optional
+.B project
+block gives the
+.BR name ,
+.B author
+and
+.BR description .
+Each
+.B entity
+and
+.B association
+block lists its attributes, one per line, as
+.IR name ":\ " TYPE ,
+with
+.B *
+before each identifier of an entity. Each
+.B link
+line joins an entity to an association with the entity's cardinality:
+(0,1), (0,N), (1,1) or (1,N). The types are INT, BIGINT, SMALLINT, VARCHAR,
+CHAR, TEXT, BOOLEAN, DATE, TIME, TIMESTAMP, DECIMAL, FLOAT and DOUBLE, in upper
+or lower case; VARCHAR, CHAR and DECIMAL take a size, as in VARCHAR(100).
+.PP
+.RS
+.nf
+project {
+    name: Shop
+}
+
+entity Customer {
+    *customer_id: INT
+    name: VARCHAR(100)
+}
+
+entity Order {
+    *order_id: INT
+    order_date: DATE
+}
+
+association places {
+}
+
+link Customer (0,N) places
+link Order (1,1) places
+.fi
+.RE
 .SH KEYBOARD SHORTCUTS
 .TS
 l l.

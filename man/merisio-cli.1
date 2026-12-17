@@ -13,12 +13,17 @@ merisio-cli \- command-line interface for Merisio project files
 .B merisio-cli
 is a command-line tool for working with
 .B .merisio
-and
-.B .msd
 project files without launching the graphical editor. It can display project
 information, validate MCD models, generate PostgreSQL DDL, show the logical
-data model, export diagrams to image formats, and parse MSD (Merisio Schema
-Definition) files into .merisio projects.
+data model, and export diagrams to image formats. Its
+.B parse
+command converts an MSD (Merisio Schema Definition) text file into a
+.B .merisio
+project; it is the only command whose
+.I file
+is an
+.B .msd
+file.
 .PP
 It is intended for scripting, CI/CD pipelines, and batch processing.
 .SH OPTIONS
@@ -99,7 +104,9 @@ JSON project file. If no output path is specified, the output file has the same
 base name as the input with a .merisio extension.
 .PP
 Parse errors and warnings are printed to stderr. If any fatal errors occur, the
-process exits with code 1 without writing an output file.
+process exits with code 1 without writing an output file. The MSD syntax is
+described in
+.BR merisio (1).
 .TP
 .BR \-o ", " \-\-output " " \fIpath\fP
 Output .merisio file path. Defaults to the input filename with a .merisio extension.

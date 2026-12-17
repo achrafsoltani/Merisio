@@ -204,10 +204,11 @@ def main():
 
     parser = argparse.ArgumentParser(
         prog="merisio-cli",
-        description="Merisio CLI — work with .merisio and .msd project files from the command line.",
+        description="Merisio CLI — work with .merisio project files from the command line, "
+                    "and convert MSD text files into projects with parse.",
     )
     parser.add_argument("--version", action="version", version=f"merisio-cli {APP_VERSION}")
-    parser.add_argument("file", help="Path to a .merisio or .msd project file")
+    parser.add_argument("file", help="Path to a .merisio project file (for parse, an .msd text file)")
 
     subparsers = parser.add_subparsers(dest="command", required=True)
 

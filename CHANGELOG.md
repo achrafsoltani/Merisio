@@ -5,6 +5,12 @@ All notable changes to Merisio will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- `merisio-cli --help` and the `merisio-cli(1)` man page no longer say that every command reads `.msd` files: only `parse` does, and the other commands take a `.merisio` project.
+- The `merisio(1)` man page now documents File > Import MSD and the MSD text format.
+
 ## [1.7.0] - 2026-12-16
 
 ### Added
